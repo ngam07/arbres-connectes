@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   output: "standalone",
   serverExternalPackages: ["sharp", "pdfkit", "exceljs", "pg"],
+  // Polices lues à l'exécution par les PDF (QR codes, rapport) : à embarquer dans la sortie standalone
+  outputFileTracingIncludes: {
+    "/api/admin/**": [
+      "./node_modules/@fontsource/poppins/files/*.woff",
+      "./node_modules/@fontsource/tajawal/files/*.woff",
+    ],
+  },
   experimental: {
     serverActions: { bodySizeLimit: "12mb" }, // photos
   },

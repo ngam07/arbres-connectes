@@ -49,7 +49,8 @@ export async function getTreeStates(where?: SQL, settings?: AppSettings): Promis
       intervalDaysHot: schema.trees.intervalDaysHot,
       intervalDaysCool: schema.trees.intervalDaysCool,
       lastWateredAt: sql<Date | null>`(select max(w.watered_at) from waterings w where w.tree_id = ${schema.trees.id})`,
-      sponsorCount: sql<number>`(select count(*)::int from sponsorships sp where sp.tree_id = ${schema.trees.id} and sp.starts_at <= now() and (sp.ends_at is null or sp.ends_at > now()))`,
+      // Parrains actifs : parrainage en cours ET compte collégien actif
+      sponsorCount: sql<number>`(select count(*)::int from sponsorships sp join students st on st.id = sp.student_id where sp.tree_id = ${schema.trees.id} and st.active and sp.starts_at <= now() and (sp.ends_at is null or sp.ends_at > now()))`,
       lastHeightCm: sql<number | null>`(select mp.height_cm from monthly_photos mp where mp.tree_id = ${schema.trees.id} order by mp.month desc limit 1)`,
     })
     .from(schema.trees)

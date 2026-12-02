@@ -14,6 +14,7 @@ import { intParam } from "@/lib/admin-core/scope";
 import { HealthBadge } from "@/components/HealthBadge";
 import { CoreGrowthChart } from "@/components/admin/CoreGrowthChart";
 import { CoreCard, CoreEmpty, CorePageHeader, CoreTable, coreBtnGhost, coreTd } from "@/components/admin/core-ui";
+import { StaffWateringForm } from "@/components/admin/StaffWateringForm";
 import { DeclareDeadForm, ReplaceForm, WateringValuesForm } from "./TreeForms";
 
 export default async function TreePage({ params }: { params: Promise<{ id: string }> }) {
@@ -144,7 +145,11 @@ export default async function TreePage({ params }: { params: Promise<{ id: strin
           </CoreCard>
 
           <CoreCard title={t("wateringHistory")}>
-            {/* StaffWateringForm : intégré plus tard */}
+            {alive && (
+              <div className="mb-4">
+                <StaffWateringForm treeId={id} defaultLiters={state.waterLiters} lang={lang} />
+              </div>
+            )}
             {waterings.length === 0 ? (
               <CoreEmpty>{t("wateringEmpty")}</CoreEmpty>
             ) : (
