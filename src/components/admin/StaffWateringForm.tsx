@@ -21,7 +21,7 @@ export function StaffWateringForm({ treeId, defaultLiters, lang }: { treeId: num
         <input type="hidden" name="treeId" value={treeId} />
         <label className="block max-w-40">
           <span className="mb-1 block text-sm font-medium text-gray-700">{t("liters")}</span>
-          <input name="liters" type="number" step="0.5" min="0.1" max="500" defaultValue={defaultLiters} dir="ltr"
+          <input name="liters" type="number" step="any" min="0.1" max="500" defaultValue={defaultLiters} dir="ltr"
             className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
         </label>
       </PeopleActionForm>
