@@ -8,6 +8,8 @@
 # Variables : PGHOST, PGUSER, PGPASSWORD, PGDATABASE (lues par pg_dump), BACKUP_DIR (/backups),
 #             PHOTOS_DIR (/data/uploads), BACKUP_TIME, BACKUP_KEEP_DAYS.
 set -eu
+# Les sauvegardes contiennent les données des collégiens : lisibles par root uniquement
+umask 077
 
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
 PHOTOS_DIR="${PHOTOS_DIR:-/data/uploads}"
