@@ -1,0 +1,554 @@
+[
+ {
+  "id": "0.1",
+  "label": "Base de recette vide puis seed",
+  "status": "INFO",
+  "evidence": "{\"schools\":0,\"trees\":0,\"species\":3,\"staff\":1}",
+  "phase": 0,
+  "at": "2026-12-02T21:38:04.042Z"
+ },
+ {
+  "id": "1.1",
+  "label": "Connexion admin principal ; mauvais mot de passe refusé",
+  "status": "OK",
+  "evidence": "erreur affichée « Identifiants incorrects » ; failed_attempts=1 ; hash $2b$12$… ; connexion OK → /admin",
+  "phase": 1,
+  "at": "2026-12-02T21:38:06.053Z"
+ },
+ {
+  "id": "1.2",
+  "label": "L'admin renseigne son numéro WhatsApp (alertes admin)",
+  "status": "OK",
+  "evidence": "staff_users.whatsapp = 22236000001",
+  "phase": 1,
+  "at": "2026-12-02T21:38:06.686Z"
+ },
+ {
+  "id": "2.1",
+  "label": "Collège : GPS hors zone (Paris) refusé",
+  "status": "OK",
+  "evidence": "message « Position incohérente : le collège est à 3799 km du centre de Nouakchott (maximum 60 km). » ; schools en base = 0",
+  "phase": 2,
+  "at": "2026-12-02T21:38:07.723Z"
+ },
+ {
+  "id": "2.2",
+  "label": "Collège : latitude impossible (95) et GPS vide refusés",
+  "status": "OK",
+  "evidence": "lat=95 → « Certaines valeurs sont invalides. Vérifiez le formulaire. » ; GPS vide → refus, schools=0",
+  "phase": 2,
+  "at": "2026-12-02T21:38:09.792Z"
+ },
+ {
+  "id": "2.3A",
+  "label": "Création du collège A (nom FR/AR + GPS + ville)",
+  "status": "OK",
+  "evidence": "schools.id=1 lat=18.0912 lng=-15.9701 ville=Nouakchott (sélecteur ville présent : true)",
+  "phase": 2,
+  "at": "2026-12-02T21:38:10.057Z"
+ },
+ {
+  "id": "2.3B",
+  "label": "Création du collège B (nom FR/AR + GPS + ville)",
+  "status": "OK",
+  "evidence": "schools.id=2 lat=18.0601 lng=-15.9405 ville=Nouakchott (sélecteur ville présent : true)",
+  "phase": 2,
+  "at": "2026-12-02T21:38:10.391Z"
+ },
+ {
+  "id": "2.4",
+  "label": "Fiche espèce (eau, fréquences chaude/fraîche, CO₂) et modification de fréquence",
+  "status": "OK",
+  "evidence": "Acacia affichée {\"water\":\"8\",\"hot\":\"3\",\"cool\":\"5\",\"co2\":\"15\"} → fraîche 5→4, chaude 3→2 en base ; audit=update",
+  "phase": 2,
+  "at": "2026-12-02T21:38:10.728Z"
+ },
+ {
+  "id": "2.5",
+  "label": "Membre « team » limité au collège A créé dans la console",
+  "status": "OK",
+  "evidence": "staff_users id=2 role=team whatsapp=22236000002 ; staff_schools=[1] ; hash bcrypt=true",
+  "phase": 2,
+  "at": "2026-12-02T21:38:11.831Z"
+ },
+ {
+  "id": "3.1",
+  "label": "Arbre unitaire : collège en liste, eau/fréquence préremplies (espèce modifiée) et modifiables, ID et date automatiques",
+  "status": "OK",
+  "evidence": "options collège=[\"Choisir un collège…\",\"Collège Recette A\",\"Collège Recette B\"] ; prérempli {\"water\":\"8\",\"hot\":\"2\",\"cool\":\"4\"} ; eau modifiée → trees.id=1 water=9 cool=4 planted_at=2026-12-02T21:38:12.811Z ; champs ID/date saisissables=0 ; jeton 32 car.",
+  "phase": 3,
+  "at": "2026-12-02T21:38:12.957Z"
+ },
+ {
+  "id": "3.2",
+  "label": "Champs obligatoires : arbre sans espèce ni eau refusé",
+  "status": "OK",
+  "evidence": "aucun arbre créé (1→1) ; messages : Certaines valeurs sont invalides. Vérifiez le formulaire. / Certaines valeurs sont invalides. Vérifiez le formulaire. / Certaines valeurs sont invalides. Vérifiez le formulaire. / Certaines valeurs sont invalides. Vérifiez le formulaire. / Certaines valeurs sont invalides. Vérifiez le formulaire.",
+  "phase": 3,
+  "at": "2026-12-02T21:38:15.160Z"
+ },
+ {
+  "id": "3.3",
+  "label": "Création en lot de 10 arbres au collège A",
+  "status": "OK",
+  "evidence": "ids=2,3,4,5,6,7,8,9,10,11 ; 10 jetons distincts ; eau=10 L, fraîche=4 j (Neem)",
+  "phase": 3,
+  "at": "2026-12-02T21:38:15.498Z"
+ },
+ {
+  "id": "3.4",
+  "label": "Planche PDF de QR codes du lot : téléchargée, rasterisée, QR décodés → /t/<jeton> de l'arbre",
+  "status": "OK",
+  "evidence": "1 page(s) ; 10 QR décodés, 10/10 correspondent aux jetons du lot (ex. http://localhost:3300/t/9A5ANMPYVOjlzz-lsuOcl-Epjch5oBIB → arbre 7) ; ouverture sans session → http://localhost:3300/app/login?next=%2Ft%2F9A5ANMPYVOjlzz-lsuOcl-Epjch5oBIB",
+  "phase": 3,
+  "at": "2026-12-02T21:38:16.984Z"
+ },
+ {
+  "id": "3.5",
+  "label": "QR unitaire depuis la fiche arbre et accès anonyme au PDF refusé",
+  "status": "OK",
+  "evidence": "QR décodé = http://localhost:3300/t/CueVbATKawQs9pjhDxIXXLHVFdyhwsQT ; anonyme → HTTP 307",
+  "phase": 3,
+  "at": "2026-12-02T21:38:17.746Z"
+ },
+ {
+  "id": "3.6",
+  "label": "Arbre du collège B (pour les contrôles de périmètre)",
+  "status": "OK",
+  "evidence": "trees.id=12 (collège B)",
+  "phase": 3,
+  "at": "2026-12-02T21:38:17.954Z"
+ },
+ {
+  "id": "4.1",
+  "label": "Collégien : numéro WhatsApp invalide refusé",
+  "status": "OK",
+  "evidence": "12ab5678 → « Numéro WhatsApp invalide. » ; 123 → « Numéro WhatsApp invalide. » ; vide → champ requis (validity.valid=false) ; students=0",
+  "phase": 4,
+  "at": "2026-12-02T21:38:19.244Z"
+ },
+ {
+  "id": "4.2S1",
+  "label": "Création du collégien Aminata Diallo ; code affiché et envoyé par WhatsApp (FR+AR)",
+  "status": "OK",
+  "evidence": "students.id=1 whatsapp=22236000011 ; écran : code 627453, statut « Le code a aussi été envoyé par WhatsApp. » ; WAHA chatId=22236000011@c.us texte=« Arbres Connectés : bonjour Aminata, votre code de connexion est 627453. Ouvrez http://localhost:3300/app/login puis entrez votre numéro WhatsApp et ce code. Ne le partagez avec personne. ⏎  ⏎ الأشجار المتصلة: مرحباً Aminata، رمز الدخول الخاص بك هو 627453. افتح » ; deliveries=sent",
+  "phase": 4,
+  "at": "2026-12-02T21:38:20.247Z"
+ },
+ {
+  "id": "4.2S2",
+  "label": "Création du collégien Moussa Sow ; code affiché et envoyé par WhatsApp (FR+AR)",
+  "status": "OK",
+  "evidence": "students.id=2 whatsapp=22236000012 ; écran : code 636144, statut « Le code a aussi été envoyé par WhatsApp. » ; WAHA chatId=22236000012@c.us texte=« Arbres Connectés : bonjour Moussa, votre code de connexion est 636144. Ouvrez http://localhost:3300/app/login puis entrez votre numéro WhatsApp et ce code. Ne le partagez avec personne. ⏎  ⏎ الأشجار المتصلة: مرحباً Moussa، رمز الدخول الخاص بك هو 636144. افتح h » ; deliveries=sent",
+  "phase": 4,
+  "at": "2026-12-02T21:38:21.221Z"
+ },
+ {
+  "id": "4.2S3",
+  "label": "Création du collégien Fatou Ba ; code affiché et envoyé par WhatsApp (FR+AR)",
+  "status": "OK",
+  "evidence": "students.id=3 whatsapp=22236000013 ; écran : code 087796, statut « Le code a aussi été envoyé par WhatsApp. » ; WAHA chatId=22236000013@c.us texte=« الأشجار المتصلة: مرحباً Fatou، رمز الدخول الخاص بك هو 087796. افتح http://localhost:3300/app/login ثم أدخل رقم واتساب الخاص بك وهذا الرمز. لا تشاركه مع أي أحد. ⏎  ⏎ Arbres Connectés : bonjour Fatou, votre code de connexion est 087796. Ouvrez http://localhost:3 » ; deliveries=sent",
+  "phase": 4,
+  "at": "2026-12-02T21:38:22.197Z"
+ },
+ {
+  "id": "4.2SB",
+  "label": "Création du collégien Khadi Kane ; code affiché et envoyé par WhatsApp (FR+AR)",
+  "status": "OK",
+  "evidence": "students.id=4 whatsapp=22236000014 ; écran : code 845929, statut « Le code a aussi été envoyé par WhatsApp. » ; WAHA chatId=22236000014@c.us texte=« Arbres Connectés : bonjour Khadi, votre code de connexion est 845929. Ouvrez http://localhost:3300/app/login puis entrez votre numéro WhatsApp et ce code. Ne le partagez avec personne. ⏎  ⏎ الأشجار المتصلة: مرحباً Khadi، رمز الدخول الخاص بك هو 845929. افتح htt » ; deliveries=sent",
+  "phase": 4,
+  "at": "2026-12-02T21:38:23.223Z"
+ },
+ {
+  "id": "4.3",
+  "label": "Doublon de numéro refusé (même numéro écrit autrement)",
+  "status": "OK",
+  "evidence": "« Ce numéro WhatsApp est déjà utilisé par un autre collégien. » ; 1 seul compte pour 22236000011",
+  "phase": 4,
+  "at": "2026-12-02T21:38:23.562Z"
+ },
+ {
+  "id": "4.4",
+  "label": "Parrainages : S1 et S2 sur le MÊME arbre (TA1), S3 sur TA2, S2 aussi sur TA3, SB sur TB1",
+  "status": "OK",
+  "evidence": "sponsorships=[{\"tree_id\":2,\"student_id\":1},{\"tree_id\":2,\"student_id\":2},{\"tree_id\":4,\"student_id\":2},{\"tree_id\":3,\"student_id\":3},{\"tree_id\":12,\"student_id\":4}] ; arbre du collège B proposé à S1 : 0",
+  "phase": 4,
+  "at": "2026-12-02T21:38:24.991Z"
+ },
+ {
+  "id": "5.1",
+  "label": "PWA : connexion S1 (numéro 8 chiffres + code), ses arbres et leur couleur",
+  "status": "OK",
+  "evidence": "code faux → « Numéro ou code incorrect. » ; 1 arbre affiché (AC-0002) couleur=green (recalcul SQL : green)",
+  "phase": 5,
+  "at": "2026-12-02T21:38:26.813Z"
+ },
+ {
+  "id": "5.2",
+  "label": "S1 scanne TA1 (/t/<jeton>) → arrose avec photo → succès, heure serveur, photo compressée sans EXIF",
+  "status": "OK",
+  "evidence": "data-state=ok ; litres préremplis=10 ; waterings.id=1 watered_at=2026-12-02T21:38:27.250Z offline=false ; photo waterings/1796247507342-TOs4FRd_sMzY.webp webp 960×1280 2 Ko (original 3000×4000 69 Ko) ; exif=false",
+  "phase": 5,
+  "at": "2026-12-02T21:38:27.522Z"
+ },
+ {
+  "id": "5.3",
+  "label": "S2 (2e parrain) scanne le même arbre → bloqué « déjà arrosé … par Aminata D. »",
+  "status": "OK",
+  "evidence": "« Déjà arrosé aujourd'hui à 21 h 38 par Aminata D.  Prochain arrosage possible : le 6 déc. 2026 à 15 h 38 » ; API forcée → HTTP 409 {\"ok\":false,\"error\":\"too_soon\",\"nextAllowedAt\":\"2026-12-06T15:38:27.250Z\",\"last\":{\"at\":\"2026-12-02T21:38:27.250Z\",\"by\":\"Aminata D.\"}} ; waterings TA1 = 1",
+  "phase": 5,
+  "at": "2026-12-02T21:38:28.322Z"
+ },
+ {
+  "id": "5.4",
+  "label": "Fiche arbre ouverte sans scan → dernier arrosage visible, pas de bouton d'arrosage",
+  "status": "OK",
+  "evidence": "TA3 (jamais arrosé) : « Pas encore arrosé », boutons=0 ; TA1 : « Dernier arrosage : aujourd'hui à 21 h 38 par Aminata D. », boutons=0",
+  "phase": 5,
+  "at": "2026-12-02T21:38:28.804Z"
+ },
+ {
+  "id": "5.5",
+  "label": "S3 scanne TA1 (pas son arbre) → refusé ; API forcée refusée",
+  "status": "OK",
+  "evidence": "« Cet arbre n'est pas le vôtre  Seuls ses parrains peuvent l'arroser.  Voir sa fiche publique Retour à mes arbres » (langue du compte : ar) ; API → HTTP 403 {\"ok\":false,\"error\":\"not_sponsor\"} ; fiche /app/arbre/TA1 → HTTP 404",
+  "phase": 5,
+  "at": "2026-12-02T21:38:29.894Z"
+ },
+ {
+  "id": "5.6",
+  "label": "Hors-ligne : S3 arrose TA2 réseau coupé → mis en attente → envoyé au retour, un seul enregistrement",
+  "status": "OK",
+  "evidence": "data-state=queued ; en base pendant la coupure=0 ; après retour : 1 ligne (watered_at=2026-12-02T21:38:35.481Z, received_at=2026-12-02T21:38:35.481Z, offline=false, uuid=90a86fa4-76bc-4c8b-acda-336fcab35c6c)",
+  "phase": 5,
+  "at": "2026-12-02T21:38:42.711Z"
+ },
+ {
+  "id": "6.1",
+  "label": "Photo mensuelle + hauteur (S1, TA1) ; hauteur incohérente refusée",
+  "status": "OK",
+  "evidence": "5 cm → « Hauteur entre 10 et 1500 cm. » ; 48 cm → monthly_photos {\"month\":\"2026-12\",\"height_cm\":48,\"photo\":\"monthly/1796247523928-AfMhPQo_94WI.webp\"} ; photo 960×1280 exif=false",
+  "phase": 6,
+  "at": "2026-12-02T21:38:44.343Z"
+ },
+ {
+  "id": "6.2",
+  "label": "Seconde photo du même mois refusée",
+  "status": "OK",
+  "evidence": "« formulaire absent : Arbres Connectés\nالعربية\nSe déconnecter\nPhoto du mois\n\nNeem · Arbre AC-0002\n\nLa photo de ce mois est déjà faite pour cet arbre.\n\nMes arbres\nScanner » ; monthly_photos TA1 = 1",
+  "phase": 6,
+  "at": "2026-12-02T21:38:44.695Z"
+ },
+ {
+  "id": "7.0",
+  "label": "Exécution réelle (maintenant) : rien d'urgent, arbres sans parrain ouverts en console (pas de WhatsApp)",
+  "status": "OK",
+  "evidence": "run_done {\"opened\":9,\"sent\":0,\"postponed\":1,\"errors\":[]} ; no_sponsor ouvertes=8 = arbres vivants sans parrain (SQL)=8 ; WhatsApp envoyés=0",
+  "phase": 7,
+  "at": "2026-12-02T21:38:45.181Z"
+ },
+ {
+  "id": "7.1",
+  "label": "Heures calmes (réglage console) : rappel reporté, rien envoyé aux parrains",
+  "status": "OK",
+  "evidence": "horloge=2026-12-06T21:48:27.250Z heures calmes 21h–23h ; alerte #11 escalation=0 ; postponed=6 ; messages parrains=0",
+  "phase": 7,
+  "at": "2026-12-02T21:38:45.654Z"
+ },
+ {
+  "id": "7.2",
+  "label": "Heure d'arroser : rappel WhatsApp aux 2 parrains, UNE seule fois après 3 exécutions ; texte FR+AR sans nom ni numéro d'autrui",
+  "status": "OK",
+  "evidence": "horloges 2026-12-07T07:08:27.250Z (+10/+20 min) ; sent par exécution=5/0/0 ; S1=1 S2=1 ; deliveries=[{\"channel\":\"whatsapp\",\"status\":\"sent\",\"recipient\":\"22236000011\",\"dedup_key\":\"alert:11:step:1:student:1\"},{\"channel\":\"whatsapp\",\"status\":\"sent\",\"recipient\":\"22236000012\",\"dedup_key\":\"alert:11:step:1:student:2\"}] ; texte « Bonjour Aminata, c'est l'heure d'arroser l'arbre AC-0002 (Collège Recette A). Scanne son QR code pour enregistrer l'arrosage. ⏎  ⏎ مرحبا Aminata، حان وقت سقي الشجرة AC-0002 (إعدادية الاختبار أ). امسح رمز QR الخاص بها لتسجيل السقي. ⏎  ⏎ http://localhost:3300/app »",
+  "phase": 7,
+  "at": "2026-12-02T21:38:53.118Z"
+ },
+ {
+  "id": "7.3",
+  "label": "Retard (orange) : relance aux parrains, une seule fois",
+  "status": "OK",
+  "evidence": "horloge=2026-12-07T10:08:27.250Z ; alerte watering_late #23 escalation=1 ; relance S1=1 S2=1 : « Bonjour Aminata, l'arbre AC-0002 (Collège Recette A) attend son eau depuis 13 h. Merci de l'arroser dès que possible. ⏎  ⏎ مرحبا Aminata، الشجرة AC-0002 (إعدادية الاختبار أ) تنتظر الماء منذ 13 ساعة. يرجى سقيها في أقرب وقت. ⏎  ⏎ http://localhost:3300/app »",
+  "phase": 7,
+  "at": "2026-12-02T21:39:00.138Z"
+ },
+ {
+  "id": "7.4",
+  "label": "Échecs WhatsApp de S3 (WAHA 500) journalisés ; après 3 échecs → « ne reçoit plus les messages » + admin prévenu",
+  "status": "OK",
+  "evidence": "appels WAHA en 500 pour S3=3 ; deliveries=[{\"status\":\"sent\",\"error\":null,\"type\":null},{\"status\":\"failed\",\"error\":\"http_500:{\\\"error\\\":\\\"fake failure\\\"}\",\"type\":\"photo_missing\"},{\"status\":\"failed\",\"error\":\"http_500:{\\\"error\\\":\\\"fake failure\\\"}\",\"type\":\"watering_due\"},{\"status\":\"failed\",\"error\":\"http_500:{\\\"error\\\":\\\"fake failure\\\"}\",\"type\":\"watering_late\"}] ; students.whatsapp_fail_count=3 ; alerte delivery_failed #34 open escalation=1",
+  "phase": 7,
+  "at": "2026-12-02T21:39:00.140Z"
+ },
+ {
+  "id": "7.5",
+  "label": "Retard prolongé (rouge) : alerte WhatsApp à l'admin (et à l'équipe du collège A), une seule fois ; photo manquante → admin",
+  "status": "OK",
+  "evidence": "horloge=2026-12-09T07:08:27.250Z ; admin : 1 message(s), équipe A : 1 ; watering_critical #36 esc=1 ; ligne photo manquante présente=true ; texte admin « *Arbres Connectés : alertes / الأشجار المتصلة: تنبيهات* ⏎  ⏎ Photo du mois manquante : arbre AC-0003 (Collège Recette A). ⏎ صورة الشهر ناقصة: الشجرة AC-0003 (إعدادية الاختبار أ). ⏎ http://localhost:3300/admin/trees/3 ⏎  ⏎ Retard prolongé : arbre AC-0001 (Collège Recette A), en retard de 58 h. ⏎ تأخر طويل: الشجرة AC-0001 (إعدادية الاختبار أ) متأخرة بـ 58 ساعة. ⏎ http://localhost:3300/admin/trees/1 ⏎  ⏎ Retard prolongé : arbre AC-0002 (Collège Recette A), en retard de 58 h. ⏎ تأخر طويل: الشجرة AC-0002 (إعدادية الاختبار أ) متأخرة بـ 58 ساعة. ⏎ http://localhost:3300/admin/trees/2 ⏎  ⏎ Retard prolongé : arbre AC-0003 (Collège Recette A), en retard de 57 h. ⏎ تأخر طويل: الشجرة AC-0003 (إعدادية الا »",
+  "phase": 7,
+  "at": "2026-12-02T21:39:02.135Z"
+ },
+ {
+  "id": "7.6",
+  "label": "Résolution : un arrosage de TA1 ferme ses alertes au passage suivant",
+  "status": "OK",
+  "evidence": "[{\"type\":\"watering_due\",\"status\":\"resolved\",\"res\":\"watered\"},{\"type\":\"watering_late\",\"status\":\"resolved\",\"res\":\"watered\"},{\"type\":\"watering_critical\",\"status\":\"resolved\",\"res\":\"watered\"}] ; nouveaux messages après résolution=0",
+  "phase": 7,
+  "at": "2026-12-02T21:39:02.592Z"
+ },
+ {
+  "id": "7.7",
+  "label": "Résumé hebdomadaire (lundi) envoyé à l'admin, une seule fois sur toutes les exécutions du lundi",
+  "status": "OK",
+  "evidence": "deliveries weekly=[{\"dedup_key\":\"weekly:2026-W50:wa:22236000001\",\"channel\":\"whatsapp\",\"status\":\"sent\",\"created_at\":\"2026-12-07T07:08:27.447Z\"}] ; message : « Résumé de la semaine 2026-W50 : 0 rouge, 0 orange, 1 photos manquantes, 8 sans parrain, 2 envois échoués. ⏎  ⏎ ملخص الأسبوع 2026-W50: 0 أحمر، 0 برتقالي، 1 صور ناقصة، 8 بلا عراب، 2 رسائل فاشلة. ⏎  ⏎ http://localhost:3300/admin/alerts »",
+  "phase": 7,
+  "at": "2026-12-02T21:39:02.593Z"
+ },
+ {
+  "id": "7.8",
+  "label": "Messages WhatsApp aux parrains : jamais de nom complet ni de numéro d'autrui (tous les messages)",
+  "status": "OK",
+  "evidence": "20 messages vérifiés (FR+AR présents, aucun nom complet ni numéro d'autrui)",
+  "phase": 7,
+  "at": "2026-12-02T21:39:02.594Z"
+ },
+ {
+  "id": "8.1",
+  "label": "Tableau de bord cohérent avec la base (recalcul SQL indépendant)",
+  "status": "OK",
+  "evidence": "KPI écran=[12,10,1,1,0,2] ; SQL={\"alive\":12,\"green\":10,\"orange\":1,\"red\":1,\"dead\":0,\"w7\":2} (litres 7 j SQL=20)",
+  "phase": 8,
+  "at": "2026-12-02T21:39:03.461Z"
+ },
+ {
+  "id": "8.2",
+  "label": "Fiche arbre console : historique arrosages, photos, courbe, parrains",
+  "status": "OK",
+  "evidence": "parrains/historique visibles ; courbe svg=1 ; images=2 ; extrait « ← Retour | Arbre AC-0002 |  | Neem · Collège Recette A · Planté le 2 déc. 2026 |  | QR code |  | État |  | En bonne santé |  | Dernier arrosage |  | 2 déc. 2026, 21:38 |  | Prochain arrosage |  | 6 déc. 2026, 21:38 |  | Arrosage possible à partir du 6 déc. 2026, 15:38 |  | Croissance |  | Hauteur mesurée chaque mois (cm) |  | 0 | 20 | 40 | 60 | nov. 26 | déc. 26 | 48 cm | Historique des arrosages | Enregistrer un arrosage (équipe) |  | Pendant les vacances, un membr »",
+  "phase": 8,
+  "at": "2026-12-02T21:39:03.740Z"
+ },
+ {
+  "id": "8.3",
+  "label": "Arrosage par l'équipe depuis la fiche arbre (TA3 en retard)",
+  "status": "OK",
+  "evidence": "« Arrosage enregistré. » ; waterings=[{\"staff_id\":1,\"student_id\":null,\"liters\":10,\"watered_at\":\"2026-12-02T21:39:03.920Z\"}] ; audit=create ; état après=En bonne santé",
+  "phase": 8,
+  "at": "2026-12-02T21:39:04.183Z"
+ },
+ {
+  "id": "8.4",
+  "label": "Déclarer TA1 mort (photo obligatoire) puis le remplacer : parrains transférés, historique conservé",
+  "status": "OK",
+  "evidence": "sans photo → reste alive ; ancien : replaced, photo=trees/1796247546093-lRagrkq0n5vu.webp ; nouveau #13 replaces=2 ; parrains nouveau=1,2 ; anciens parrainages=[{\"student_id\":1,\"ends_at\":\"2026-12-02T21:39:06.262Z\"},{\"student_id\":2,\"ends_at\":\"2026-12-02T21:39:06.262Z\"}] ; historique ancien : {\"w\":1,\"p\":2}",
+  "phase": 8,
+  "at": "2026-12-02T21:39:06.395Z"
+ },
+ {
+  "id": "8.5",
+  "label": "Parrainage temporaire (vacances) : TA2 confié à S1 ; S1 peut ensuite l'arroser",
+  "status": "OK",
+  "evidence": "options remplaçant=[\"Aminata Diallo\",\"Moussa Sow\"] ; sponsorship temporaire #8 2026-12-02T00:00:00.000Z → 2026-12-13T00:00:00.000Z ; PWA S1 : 2 arbres, mention temporaire=true",
+  "phase": 8,
+  "at": "2026-12-02T21:39:07.641Z"
+ },
+ {
+  "id": "8.6",
+  "label": "Réinitialisation du code de S2 : nouveau code envoyé, ancienne session déconnectée",
+  "status": "OK",
+  "evidence": "nouveau code 598353 reçu par WhatsApp=true ; ancienne session → http://localhost:3300/app/login ; connexion avec le nouveau code → http://localhost:3300/app",
+  "phase": 8,
+  "at": "2026-12-02T21:39:10.317Z"
+ },
+ {
+  "id": "8.7",
+  "label": "Paramètres modifiés dans la console pris en compte par le calcul (retard orange)",
+  "status": "OK",
+  "evidence": "arbre AC-8 : avant « En bonne santé » → lateAfterHours=4 → « Arrosage en retard » (site public contient « orange/En retard » : true) ; remis à 12",
+  "phase": 8,
+  "at": "2026-12-02T21:39:11.138Z"
+ },
+ {
+  "id": "8.8",
+  "label": "Journal d'audit rempli (créations, modifications, suppressions) et lisible dans la console",
+  "status": "OK",
+  "evidence": "audit_log : monthly_photo/monthly_photo_create=1, school/create=2, settings/update=2, species/update=1, sponsorship/create=5, sponsorship/create_temporary=1, staff/create=1, staff/login=5, staff/login_failed=1, staff/update=1, student/create=4, student/login=7, student/reset_code=1, tree/create=3, tree/create_batch=1, tree/declare_dead=1, tree/replace=1, watering/create=1, watering/watering_create=2 ; page : 102 lignes",
+  "phase": 8,
+  "at": "2026-12-02T21:39:11.434Z"
+ },
+ {
+  "id": "8.9",
+  "label": "Exports Excel (arbres, arrosages, photos, parrains) et PDF cohérents avec la base",
+  "status": "OK",
+  "evidence": "trees: 13 lignes (base 13) [Code | Collège | Espèce | Statut | État | Plantation | Dernier arrosage | Nb d'arrosages | Hauteur (cm) | Parrains] ; waterings: 3 lignes (base 3) [Code | Collège | Date | Par | Litres | Hors-ligne] ; photos: 2 lignes (base 2) [Code | Collège | Mois | Hauteur (cm) | Par | Date | Photo] ; students: 4 lignes (base 4) [Nom | Prénom | Classe | Collège | Numéro WhatsApp | Langue préférée | Arbres | Notifications | Statut | Créé le] ; PDF 11596 o, texte : « Arbres Connectés — Rapport de synthèse Édité le 2 déc. 2026, 21:39 Chiffres clés 2 12 1 Collèges Arbres vivants Arbres morts ou remplacés 92,3 % 4 8 Taux de survie Parrains actifs Sans parrain 3 3 2 Arrosages (total) Arrosages (30 derniers jours) Photos mensuelles 3,1 CO2 absorbé estimé (kg) État de »",
+  "phase": 8,
+  "at": "2026-12-02T21:39:12.036Z"
+ },
+ {
+  "id": "8.10",
+  "label": "Alertes et notifications en console : arbre sans parrain, parrain injoignable, échecs d'envoi",
+  "status": "OK",
+  "evidence": "sans parrain : « AC-0001 | Collège Recette A | En bonne santé | AC-0005 | Collège Recette A | En bonne santé | AC-0006 | Collège Recette A | En bonne santé | AC-0007 | Collège Recette A | Retard prolongé | AC-0008 | Collège Recette A | En bonne  » ; injoignables : « Aminata Diallo | Collège Recette A | Application non activée | Khadi Kane | Collège Recette B | Application non activée | Moussa Sow | Collège Recette A | Application non activée | Fatou Ba | Collège Recette A | WhatsApp e » ; notifications : « Notifications | Parrains qui ne reçoivent pas les notifications (4) |  | WhatsApp en échec, ou notifications de l'application jamais activées. |  | Aminata Diallo | Collège Recette A | Application non activée | Khadi Kane | Collège Recette B | Application non activée | Moussa Sow | Collège Recette A | Application non activée »",
+  "phase": 8,
+  "at": "2026-12-02T21:39:12.881Z"
+ },
+ {
+  "id": "8.11",
+  "label": "Blocage du compte console après plusieurs échecs",
+  "status": "OK",
+  "evidence": "messages : Identifiants incorrects / Compte bloqué 15 minutes après plusieurs essais ratés ; bon mot de passe pendant le blocage → reste sur http://localhost:3300/admin/login ; locked_until=2026-12-02T21:54:17.162Z",
+  "phase": 8,
+  "at": "2026-12-02T21:39:19.976Z"
+ },
+ {
+  "id": "9.1",
+  "label": "Compte team : listes limitées au collège A",
+  "status": "OK",
+  "evidence": "/admin→200 ; /admin/schools→200 ; /admin/trees→200 ; /admin/students→200 ; /admin/alerts→200 ; /admin/deliveries→200(interdit) ; /admin/audit→200(interdit)",
+  "phase": 9,
+  "at": "2026-12-02T21:39:21.848Z"
+ },
+ {
+  "id": "9.2",
+  "label": "Compte team : URL / id forgés du collège B refusés (pages, PDF, exports)",
+  "status": "OK",
+  "evidence": "/admin/trees/12 → 404 ; /admin/schools/2 → 307 ; /admin/students/4 → 404 ; /admin/trees?school=2 → 200 ; /admin/students?school=2 → 200 ; /api/admin/trees/qr-pdf?ids=12 → 404 ; /api/admin/trees/qr-pdf?schoolId=2 → 404 ; /api/admin/exports/trees → 307 ; /api/admin/exports/report → 307",
+  "phase": 9,
+  "at": "2026-12-02T21:39:22.031Z"
+ },
+ {
+  "id": "9.3",
+  "label": "Compte team : actions serveur forgées sur le collège B refusées (arrosage, parrainage, création)",
+  "status": "OK",
+  "evidence": "arrosage arbre B → « Élément introuvable. », waterings B=0 ; collégien dans B → créés=0 ; parrainage B → « Arbre invalide : il doit être vivant et dans le collège du collégien. », lignes=0",
+  "phase": 9,
+  "at": "2026-12-02T21:39:22.821Z"
+ },
+ {
+  "id": "11.1",
+  "label": "Arabe partout (console, PWA, public) : dir=rtl, pas de texte français du dictionnaire, pas de clé brute",
+  "status": "KO",
+  "evidence": "/admin dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/admin/schools dir=rtl FR=[\"Français\",\"Collège\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Collège\",\"Recette\"] classes physiques=[]\n/admin/schools/1 dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Leaflet\",\"OpenStreetMap\"] classes physiques=[]\n/admin/schools/new dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Leaflet\",\"OpenStreetMap\"] classes physiques=[]\n/admin/species dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Acacia\",\"Neem\",\"Prosopis\"] classes physiques=[]\n/admin/species/new dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/admin/trees dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/admin/trees/2 dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Desséch\",\"vent\",\"sable\",\"Aminata\"] classes physiques=[]\n/admin/trees/13 dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Aminata\",\"Moussa\"] classes physiques=[]\n/admin/trees/new dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/admin/students dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Fatou\",\"Aminata\",\"Diallo\",\"Khadi\",\"Kane\",\"Moussa\"] classes physiques=[]\n/admin/students/3 dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Fatou\",\"Aminata\",\"Diallo\",\"Moussa\"] classes physiques=[]\n/admin/students/new dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/admin/alerts dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Fatou\"] classes physiques=[]\n/admin/deliveries dir=rtl FR=[\"Équipe\",\"Français\",\"Collège\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"Aminata\",\"Diallo\",\"Khadi\",\"Kane\",\"Moussa\",\"Fatou\",\"quipe\",\"Collège\",\"error\"] classes physiques=[]\n/admin/exports dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"XLSX\"] classes physiques=[]\n/admin/audit dir=rtl FR=[\"Équipe\",\"Français\",\"Collège\"] clés=[\"waterLiters\",\"intervalDaysHot\",\"intervalDaysCool\",\"co2KgPerYear\",\"heightCm\",\"firstName\",\"lastName\",\"className\",\"lateAfterHours\"] latin=[\"Compte\",\"principal\",\"Français\",\"login\",\"staff\",\"quipe\",\"Collège\",\"export\",\"report\",\"students\",\"photos\",\"waterings\"] classes physiques=[]\n/admin/users dir=rtl FR=[\"Équipe\",\"Français\",\"Collège\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"admin\",\"arbres\",\"local\",\"quipe\",\"Collège\",\"equipe\"] classes physiques=[]\n/admin/users/2 dir=rtl FR=[\"Équipe\",\"Français\",\"Collège\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\",\"quipe\",\"Collège\"] classes physiques=[]\n/admin/settings dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/admin/login dir=rtl FR=[\"Français\"] clés=[] latin=[\"Compte\",\"principal\",\"Français\"] classes physiques=[]\n/app dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\",\"Fatou\"] classes physiques=[]\n/app/arbre/3 dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\",\"Fatou\"] classes physiques=[]\n/app/arbre/3/photo dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\"] classes physiques=[]\n/t/9V966ntLpiimkI3vhaYvgTw6Zo-69j7z dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\",\"Fatou\"] classes physiques=[]\n/t/3w5SJJYXROcupj7ixWxwnxUdhZFnwFBf dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\"] classes physiques=[]\n/app/scan dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\"] classes physiques=[]\n/app/login dir=rtl FR=[\"Français\"] clés=[] latin=[\"Français\"] classes physiques=[]\n/ dir=rtl FR=[\"Français\",\"Arbres Connectés\"] clés=[] latin=[\"Arbres\",\"Connectés\",\"Français\",\"Leaflet\",\"OpenStreetMap\",\"AMEPE\",\"YCAF\",\"Geolink\"] classes physiques=[]\n/carte dir=rtl FR=[\"Français\",\"Arbres Connectés\"] clés=[] latin=[\"Arbres\",\"Connectés\",\"Français\",\"Leaflet\",\"OpenStreetMap\",\"AMEPE\",\"YCAF\",\"Geolink\"] classes physiques=[]\n/colleges dir=rtl FR=[\"Français\",\"Arbres Connectés\"] clés=[] latin=[\"Arbres\",\"Connectés\",\"Français\",\"AMEPE\",\"YCAF\",\"Geolink\"] classes physiques=[]\n/colleges/1 dir=rtl FR=[\"Français\",\"Arbres Connectés\"] clés=[] latin=[\"Arbres\",\"Connectés\",\"Français\",\"Leaflet\",\"OpenStreetMap\",\"AMEPE\",\"YCAF\",\"Geolink\"] classes physiques=[]\n/arbres/AC-0003 dir=rtl FR=[\"Français\",\"Arbres Connectés\"] clés=[] latin=[\"Arbres\",\"Connectés\",\"Français\",\"Aminata\",\"Fatou\",\"AMEPE\",\"YCAF\",\"Geolink\"] classes physiques=[]\n/n-existe-pas dir=rtl FR=[] clés=[] latin=[\"This\",\"page\",\"could\",\"found\"] classes physiques=[]",
+  "phase": 11,
+  "at": "2026-12-02T21:40:29.527Z"
+ },
+ {
+  "id": "11.2",
+  "label": "Classes Tailwind physiques (ml-/mr-/left-/right-/text-left) interdites",
+  "status": "OK",
+  "evidence": "aucune",
+  "phase": 11,
+  "at": "2026-12-02T21:40:29.527Z"
+ },
+ {
+  "id": "12.1",
+  "label": "Double-clic rapide sur « J'ai arrosé » (S2, TA1 remplaçant) → un seul arrosage",
+  "status": "OK",
+  "evidence": "waterings=1 ; retour arrière → « Arbres Connectés | العربية | Se déconnecter | Bonjour Moussa ! | Scanner pour arroser |  | Photo du mois à faire : 2 arbre(s). |  | Photo du mois · AC-0004 | Photo du mois · AC-0 » ; rechargement → bloqué=0",
+  "phase": 12,
+  "at": "2026-12-02T21:40:35.436Z"
+ },
+ {
+  "id": "12.2",
+  "label": "Rafale de 5 requêtes simultanées d'arrosage (mêmes droits) → un seul enregistrement",
+  "status": "OK",
+  "evidence": "statuts=200,409,409,409,409 ; réponses={\"ok\":true,\"duplicate\":false,\"at\":\"2026-12-02T21:40:36.118Z\" / {\"ok\":false,\"error\":\"too_soon\",\"nextAllowedAt\":\"2026-12-06T1 / {\"ok\":false,\"error\":\"too_soon\",\"nextAllowedAt\":\"2026-12-06T1 / {\"ok\":false,\"error\":\"too_soon\",\"nextAllowedAt\":\"2026-12-06T1 / {\"ok\":false,\"error\":\"too_soon\",\"nextAllowedAt\":\"2026-12-06T1 ; arrosages S2 sur TA3=1",
+  "phase": 12,
+  "at": "2026-12-02T21:40:36.210Z"
+ },
+ {
+  "id": "12.3",
+  "label": "Champs très longs et caractères arabes dans les formulaires console",
+  "status": "OK",
+  "evidence": "collège 500 car. → « Collèges », créé=1, HTTP OK ; collégien arabe → code=true ; en base « عائشة بنت محمد » ; prénom 300 car. → «  » ; public : « عائشة ب. » présent=true ; nom complet présent=false",
+  "phase": 12,
+  "at": "2026-12-02T21:40:53.321Z"
+ },
+ {
+  "id": "12.6",
+  "label": "Saisie des litres : la valeur préremplie depuis l'arbre est-elle acceptée par le navigateur (PWA et console) ?",
+  "status": "KO",
+  "evidence": "PWA AC-5 : 7.3 L valid=false « Please enter a valid value. The two nearest valid values are 7 and 7.5. » → arrosages enregistrés=1 ; PWA AC-6 : 60 L valid=false « Value must be less than or equal to 50. » → arrosages enregistrés=0 ; console (équipe) AC-11 : 10 L valid=true «  » → arrosages=1",
+  "phase": 12,
+  "at": "2026-12-02T21:41:02.778Z"
+ },
+ {
+  "id": "12.7",
+  "label": "Heure retenue : heure du téléphone dans le futur ignorée ; hors-ligne de 2 h accepté et marqué",
+  "status": "OK",
+  "evidence": "clientTime +5 j → HTTP 200 watered_at=2026-12-02T21:41:03.406Z offline=false ; clientTime −2 h → HTTP 200 watered_at=2026-12-02T19:41:03.430Z received_at=2026-12-02T21:41:03.444Z offline=true",
+  "phase": 12,
+  "at": "2026-12-02T21:41:03.476Z"
+ },
+ {
+  "id": "12.4",
+  "label": "Rechargements et pages inconnues : pas d'erreur serveur",
+  "status": "OK",
+  "evidence": "/admin/trees/999999→404 ; /admin/trees/abc→404 ; /admin/students/0→404 ; /arbres/AC-999999→404 ; /arbres/xyz→404 ; /colleges/999999→404 ; /t/%27%22%3C→404 ; /photos/../../etc/passwd→404 ; /photos/x.webp→404",
+  "phase": 12,
+  "at": "2026-12-02T21:41:04.840Z"
+ },
+ {
+  "id": "10.1-fr-desktop",
+  "label": "Site public FR desktop : pages, dir, vie privée",
+  "status": "OK",
+  "evidence": "/:200 dir=ltr débord=0px ; /carte:200 dir=ltr débord=0px ; /colleges:200 dir=ltr débord=0px ; /colleges/1:200 dir=ltr débord=0px ; /arbres/AC-0002:200 dir=ltr débord=0px ; /arbres/AC-0013:200 dir=ltr débord=0px",
+  "phase": 10,
+  "at": "2026-12-02T21:47:11.768Z"
+ },
+ {
+  "id": "10.1-ar-desktop",
+  "label": "Site public AR desktop : pages, dir, vie privée",
+  "status": "OK",
+  "evidence": "/:200 dir=rtl débord=0px ; /carte:200 dir=rtl débord=0px ; /colleges:200 dir=rtl débord=0px ; /colleges/1:200 dir=rtl débord=0px ; /arbres/AC-0002:200 dir=rtl débord=0px ; /arbres/AC-0013:200 dir=rtl débord=0px",
+  "phase": 10,
+  "at": "2026-12-02T21:47:20.373Z"
+ },
+ {
+  "id": "10.1-fr-mobile",
+  "label": "Site public FR mobile : pages, dir, vie privée",
+  "status": "OK",
+  "evidence": "/:200 dir=ltr débord=0px ; /carte:200 dir=ltr débord=0px ; /colleges:200 dir=ltr débord=0px ; /colleges/1:200 dir=ltr débord=0px ; /arbres/AC-0002:200 dir=ltr débord=0px ; /arbres/AC-0013:200 dir=ltr débord=0px",
+  "phase": 10,
+  "at": "2026-12-02T21:47:29.588Z"
+ },
+ {
+  "id": "10.1-ar-mobile",
+  "label": "Site public AR mobile : pages, dir, vie privée",
+  "status": "OK",
+  "evidence": "/:200 dir=rtl débord=0px ; /carte:200 dir=rtl débord=0px ; /colleges:200 dir=rtl débord=0px ; /colleges/1:200 dir=rtl débord=0px ; /arbres/AC-0002:200 dir=rtl débord=0px ; /arbres/AC-0013:200 dir=rtl débord=0px",
+  "phase": 10,
+  "at": "2026-12-02T21:47:38.598Z"
+ },
+ {
+  "id": "10.2",
+  "label": "Carte : collèges et arbres autour (marqueurs Leaflet)",
+  "status": "KO",
+  "evidence": "couleurs des points arbres : rgb(51, 136, 255)/rgb(51, 136, 255) (attendu : couleurs de la légende rgb(22, 163, 74), rgb(245, 158, 11), rgb(220, 38, 38), rgb(156, 163, 175)) — 12 points, 12 arbres",
+  "phase": 10,
+  "at": "2026-12-02T21:47:44.283Z"
+ },
+ {
+  "id": "10.3",
+  "label": "Indicateurs publics = recalcul SQL (arbres, survie, arrosages, litres, CO₂, croissance)",
+  "status": "OK",
+  "evidence": "SQL {\"planted\":13,\"alive\":12,\"co2\":3.905380472817958,\"survival\":\"92.3\",\"waterings\":7,\"liters\":67.3,\"growth\":0} ; valeurs attendues {\"planted\":\"13\",\"alive\":\"12\",\"survival\":\"92\",\"waterings\":\"7\",\"liters\":\"67\",\"co2\":\"4\",\"co2_1\":\"3,9\"} trouvées dans la page {\"planted\":true,\"alive\":true,\"survival\":true,\"waterings\":true,\"liters\":true,\"co2\":true,\"co2_1\":false} ; extrait « Les collégiens de Nouakchott font pousser leur ville |  | Chaque arbre planté dans un collège est parrainé par des élèves. Ils l'arrosent, le mesurent et le photographient chaque mois. Voici leurs résultats, arbre par arbre. |  | Voir la carte | Découvrir les collèges | Chaque point est un arbre | 13 arbres |  | 13 arbres : 11 bien arrosés, 0 en retard, 1 en retard prolongé, 1 morts. |  | Collège Recette A | Collège Recette B | أأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأأ | Les résultats |  | Mis à jour à chaqu »",
+  "phase": 10,
+  "at": "2026-12-02T21:47:44.830Z"
+ },
+ {
+  "id": "10.4",
+  "label": "Couleur d'état identique partout (console, PWA, public) pour les mêmes arbres",
+  "status": "OK",
+  "evidence": "AC-3 SQL=green public=green ; AC-4 SQL=green public=green ; AC-7 SQL=red public=red ; AC-8 SQL=green public=green ; AC-13 SQL=green public=green",
+  "phase": 10,
+  "at": "2026-12-02T21:47:45.467Z"
+ },
+ {
+  "id": "13.1",
+  "label": "Limitation des tentatives de connexion par IP : contournable en changeant X-Forwarded-For ?",
+  "status": "KO",
+  "evidence": "25 essais avec XFF différents, aucun bloqué par la limite IP (20 / 15 min) ; clés rate_limits=[{\"key\":\"login:staff:10.0.0.0\",\"count\":1},{\"key\":\"login:staff:10.0.0.1\",\"count\":1},{\"key\":\"login:staff:10.0.0.10\",\"count\":1}]",
+  "phase": 13,
+  "at": "2026-12-02T21:48:09.770Z"
+ }
+]
