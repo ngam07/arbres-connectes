@@ -76,7 +76,7 @@ export function WaterForm({ lang, tz, nowIso, token, studentId, defaultLiters, b
     const form = e.currentTarget;
     const liters = (form.elements.namedItem("liters") as HTMLInputElement).value.trim();
     const n = Number(liters.replace(",", "."));
-    if (!(n >= 0.5 && n <= 50)) return setError("errLiters");
+    if (!(n >= 0.5 && n <= 200)) return setError("errLiters");
     const file = (form.elements.namedItem("photo") as HTMLInputElement).files?.[0];
     setError(null);
     start(async () => {
@@ -147,7 +147,7 @@ export function WaterForm({ lang, tz, nowIso, token, studentId, defaultLiters, b
     <form onSubmit={onSubmit} className="space-y-5" noValidate data-testid="water-form">
       <label className="block text-lg font-semibold">
         {t("quantity")}
-        <input name="liters" type="number" inputMode="decimal" min={0.5} max={50} step={0.5}
+        <input name="liters" type="number" inputMode="decimal" min={0.5} max={200} step={0.5}
           defaultValue={defaultLiters} required dir="ltr" className={field} />
       </label>
       <label className="block text-lg font-semibold">

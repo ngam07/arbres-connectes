@@ -63,7 +63,7 @@ export async function GET() {
   <h1>${esc(L.appName)}</h1>
   <p id="help">${esc(L.help)}</p>
   <form id="f" hidden>
-    <label>${esc(L.quantity)}<input name="liters" type="number" inputmode="decimal" step="0.5" min="0.5" max="50" placeholder="${esc(L.litersDefault)}" dir="ltr"></label>
+    <label>${esc(L.quantity)}<input name="liters" type="number" inputmode="decimal" step="0.5" min="0.5" max="200" placeholder="${esc(L.litersDefault)}" dir="ltr"></label>
     <label>${esc(L.photo)}<input name="photo" type="file" accept="image/*" capture="environment"></label>
     <button type="submit">${esc(L.submit)}</button>
   </form>
@@ -93,7 +93,7 @@ export async function GET() {
   f.addEventListener("submit",function(e){
     e.preventDefault();
     var liters=f.liters.value.trim();
-    if(liters&&!(Number(liters)>=0.5&&Number(liters)<=50)){show(D.L.errLiters,false);return;}
+    if(liters&&!(Number(liters)>=0.5&&Number(liters)<=200)){show(D.L.errLiters,false);return;}
     var file=f.photo.files&&f.photo.files[0];
     shrink(file&&file.size?file:null).then(function(photo){
       var item={clientUuid:crypto.randomUUID(),token:token,liters:liters||null,clientTime:new Date().toISOString(),

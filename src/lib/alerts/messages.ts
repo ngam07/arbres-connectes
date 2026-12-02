@@ -41,10 +41,14 @@ const PUSH_TITLE: Record<StudentMessageKind, "pushWateringDueTitle" | "pushWater
   photoRelaunch: "pushPhotoTitle",
 };
 
+/** Isole un texte latin dans une phrase arabe (Unicode FIRST STRONG ISOLATE / POP DIRECTIONAL ISOLATE). */
+const isolate = (x: string) => (x ? `\u2068${x}\u2069` : x);
+
 function vars(v: TreeVars, lang: Lang) {
   return {
-    name: v.firstName,
-    code: v.code,
+    // En arabe, le prénom latin est isolé (FSI…PDI) pour que la ponctuation reste du bon côté (REC-06)
+    name: lang === "ar" ? isolate(v.firstName) : v.firstName,
+    code: lang === "ar" ? isolate(v.code) : v.code,
     school: lang === "ar" ? v.schoolAr || v.schoolFr : v.schoolFr || v.schoolAr,
     hours: Math.max(1, Math.round(v.hours ?? 0)),
   };
@@ -87,7 +91,7 @@ export function adminDeliveryFailedLine(
 ): AdminLine {
   return {
     fr: tFr("adminDeliveryFailed", { name, school: schoolFr, count }),
-    ar: tAr("adminDeliveryFailed", { name, school: schoolAr || schoolFr, count }),
+    ar: tAr("adminDeliveryFailed", { name: isolate(name), school: schoolAr || schoolFr, count }),
     link: adminStudentLink(studentId),
   };
 }

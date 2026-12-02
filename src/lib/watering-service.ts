@@ -52,7 +52,7 @@ const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 
 const Schema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
-  liters: z.preprocess(emptyToNull, z.coerce.number().min(0.5).max(50).nullable()),
+  liters: z.preprocess(emptyToNull, z.coerce.number().min(0.5).max(200).nullable()),
   clientUuid: z.preprocess(emptyToNull, z.uuid().nullable()),
   clientTime: z.preprocess(emptyToNull, z.string().max(40).nullable()),
 });

@@ -8,6 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Tooltip, useMap, useMapEvents, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+
+/** Couleurs d'état (identiques à globals.css : --green, --orange, --red, --dead) */
+const HEALTH_HEX: Record<string, string> = { green: "#16a34a", orange: "#f59e0b", red: "#dc2626", dead: "#9ca3af" };
 import type { PublicMapProps, MapTree, MapSchool } from "./map-types";
 
 const HEALTHS = ["green", "orange", "red", "dead"] as const;
@@ -110,7 +113,7 @@ export default function PublicMap({ center, schools, trees, labels, lang, withFi
 
         {shownTrees.map((t) => (
           <CircleMarker key={t.id} center={[t.lat, t.lng]} radius={compact ? 3.5 : 5}
-            pathOptions={{ className: `tree-dot tree-${t.health}` }}>
+            pathOptions={{ className: `tree-dot tree-${t.health}`, color: "#ffffff", weight: 1, fillColor: HEALTH_HEX[t.health], fillOpacity: 0.95 }}>
             <Popup>
               <div dir={dir} className="min-w-40 space-y-1">
                 <p className="text-sm font-semibold">{t.code}</p>
