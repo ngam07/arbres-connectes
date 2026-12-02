@@ -51,7 +51,10 @@ export function formatDate(d: Date | string, lang: Lang, withTime = false, timeZ
 }
 
 export function formatNumber(n: number, lang: Lang, digits = 0) {
-  return new Intl.NumberFormat(LOCALE[lang], {
+  // Même format dans les deux langues (espace pour les milliers, virgule décimale) :
+  // en arabe, « 1.046 » se lirait comme un peu plus de 1.
+  void lang;
+  return new Intl.NumberFormat("fr-FR", {
     maximumFractionDigits: digits,
     numberingSystem: "latn",
   }).format(n);
