@@ -1,20 +1,23 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { burnTime, verifySecret } from "./password";
 import { createSession } from "./session";
 import { clientIp, rateLimit } from "./rate-limit";
 import { audit } from "@/lib/audit";
-import { normalizeWhatsapp } from "@/lib/utils";
+import { normalizeWhatsapp, publicName } from "@/lib/utils";
+import { sendWhatsapp } from "@/lib/alerts/channels/whatsapp";
 
 /**
  * Protection contre la force brute (audit F-02 / F-03) :
- * 1. limite par IP réelle, limite GLOBALE, et limite PAR IDENTIFIANT saisi (existant ou non) —
+ * 1. limite par IP réelle et limite PAR IDENTIFIANT saisi (existant ou non) —
+ *    (pas de limite globale : elle permettrait de bloquer tout le monde, audit R-1)
  *    compteurs atomiques en base, donc insensibles aux requêtes simultanées ;
  * 2. collégien : après 20 échecs cumulés sans réussite, le compte reste fermé jusqu'à
  *    la réinitialisation du code par l'équipe (au plus 20 codes testés sur 1 000 000) ;
  *    console : blocage d'1 h après 10 échecs consécutifs ;
- * 3. réponse identique (« trop d'essais ») que le compte existe ou non : pas d'énumération.
+ * 3. réponse identique que le compte existe ou non (un compte fermé répond « invalide ») ;
+ *    quand un compte collégien est fermé, les admins sont prévenus tout de suite (audit R-2).
  */
 const WINDOW = 15 * 60;
 const PER_ID_MAX = 5;
@@ -29,7 +32,6 @@ export async function loginStaff(email: string, password: string): Promise<Login
   const id = email.trim().toLowerCase();
   if (
     !(await rateLimit(`login:staff:ip:${ip}`, 20, WINDOW)) ||
-    !(await rateLimit(`login:staff:global`, 200, WINDOW)) ||
     !(await rateLimit(`login:staff:id:${id}`, PER_ID_MAX, WINDOW))
   ) {
     await burnTime(password);
@@ -85,7 +87,6 @@ export async function loginStudent(whatsappInput: string, code: string): Promise
   const id = whatsapp ?? whatsappInput.replace(/\s/g, "").slice(0, 30);
   if (
     !(await rateLimit(`login:student:ip:${ip}`, 30, WINDOW)) ||
-    !(await rateLimit(`login:student:global`, 300, WINDOW)) ||
     !(await rateLimit(`login:student:id:${id}`, PER_ID_MAX, WINDOW))
   ) {
     await burnTime(code);
@@ -101,9 +102,9 @@ export async function loginStudent(whatsappInput: string, code: string): Promise
     return { ok: false, error: "invalid" };
   }
   if (st.failedAttempts >= STUDENT_HARD_LIMIT) {
-    // Fermé jusqu'à réinitialisation du code par l'équipe (même réponse qu'une limite).
+    // Fermé jusqu'à réinitialisation du code par l'équipe : même réponse qu'un numéro inconnu.
     await burnTime(code);
-    return { ok: false, error: "rate_limited" };
+    return { ok: false, error: "invalid" };
   }
 
   if (!(await verifySecret(code.trim(), st.codeHash))) {
@@ -115,6 +116,7 @@ export async function loginStudent(whatsappInput: string, code: string): Promise
     if ((r?.fails ?? 0) === STUDENT_HARD_LIMIT) {
       await db.update(schema.students).set({ lockedUntil: new Date("2999-01-01") }).where(eq(schema.students.id, st.id));
       await audit(null, "login_locked", "student", st.id);
+      await notifyAdminsLocked(st.id, st.schoolId, st.firstName, st.lastName);
     }
     return { ok: false, error: "invalid" };
   }
@@ -126,4 +128,29 @@ export async function loginStudent(whatsappInput: string, code: string): Promise
   await createSession("student", st.id);
   await audit({ kind: "student", id: st.id }, "login", "student", st.id);
   return { ok: true };
+}
+
+/** Prévient les admins (et l'équipe du collège) qu'un compte collégien vient d'être fermé. */
+async function notifyAdminsLocked(studentId: number, schoolId: number, firstName: string, lastName: string) {
+  try {
+    const appUrl = process.env.APP_URL ?? "";
+    const staff = await db
+      .select({ id: schema.staffUsers.id, role: schema.staffUsers.role, whatsapp: schema.staffUsers.whatsapp })
+      .from(schema.staffUsers)
+      .where(and(eq(schema.staffUsers.active, true), isNotNull(schema.staffUsers.whatsapp)));
+    const teamIds = new Set(
+      (await db.select({ staffId: schema.staffSchools.staffId }).from(schema.staffSchools).where(eq(schema.staffSchools.schoolId, schoolId))).map((r) => r.staffId),
+    );
+    const name = publicName(firstName, lastName);
+    const text =
+      `Arbres Connectés : le compte de ${name} est fermé après 20 codes faux. Donnez-lui un nouveau code : ${appUrl}/admin/students/${studentId}\n` +
+      `الأشجار المتصلة: تم إغلاق حساب ${name} بعد 20 رمزا خاطئا. أعطه رمزا جديدا: ${appUrl}/admin/students/${studentId}`;
+    for (const s of staff) {
+      if (s.role === "team" && !teamIds.has(s.id)) continue;
+      if (!(await rateLimit(`locked_notice:${s.id}`, 20, 86_400))) continue;
+      await sendWhatsapp(s.whatsapp!, text);
+    }
+  } catch (e) {
+    console.error(JSON.stringify({ src: "login", level: "error", event: "lock_notice_failed", error: String(e) }));
+  }
 }

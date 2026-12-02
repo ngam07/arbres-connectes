@@ -96,7 +96,9 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
               <dt className="text-gray-500">{t("lastSeen")}</dt>
               <dd>{st.lastSeenAt ? formatDate(st.lastSeenAt, lang, true, tz) : t("never")}</dd>
             </div>
-            {st.lockedUntil && st.lockedUntil > now && (
+            {st.failedAttempts >= 20 ? (
+              <p className="font-medium text-red-700">{t("lockedHard")}</p>
+            ) : st.lockedUntil && st.lockedUntil > now && (
               <p className="text-red-700">{t("lockedUntil", { date: formatDate(st.lockedUntil, lang, true, tz) })}</p>
             )}
             {st.whatsappFailedAt && (
