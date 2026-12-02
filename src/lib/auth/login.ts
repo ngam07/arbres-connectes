@@ -7,6 +7,7 @@ import { clientIp, rateLimit } from "./rate-limit";
 import { audit } from "@/lib/audit";
 import { normalizeWhatsapp, publicName } from "@/lib/utils";
 import { sendWhatsapp } from "@/lib/alerts/channels/whatsapp";
+import { getSettings } from "@/lib/settings";
 
 /**
  * Protection contre la force brute (audit F-02 / F-03) :
@@ -116,7 +117,8 @@ export async function loginStudent(whatsappInput: string, code: string): Promise
     if ((r?.fails ?? 0) === STUDENT_HARD_LIMIT) {
       await db.update(schema.students).set({ lockedUntil: new Date("2999-01-01") }).where(eq(schema.students.id, st.id));
       await audit(null, "login_locked", "student", st.id);
-      await notifyAdminsLocked(st.id, st.schoolId, st.firstName, st.lastName);
+      // Sans attendre : la réponse au collégien n'est pas retardée par WhatsApp
+      void notifyAdminsLocked(st.id, st.schoolId, st.firstName, st.lastName);
     }
     return { ok: false, error: "invalid" };
   }
@@ -145,10 +147,23 @@ async function notifyAdminsLocked(studentId: number, schoolId: number, firstName
     const text =
       `Arbres Connectés : le compte de ${name} est fermé après 20 codes faux. Donnez-lui un nouveau code : ${appUrl}/admin/students/${studentId}\n` +
       `الأشجار المتصلة: تم إغلاق حساب ${name} بعد 20 رمزا خاطئا. أعطه رمزا جديدا: ${appUrl}/admin/students/${studentId}`;
+    const numbers = new Set<string>();
     for (const s of staff) {
       if (s.role === "team" && !teamIds.has(s.id)) continue;
-      if (!(await rateLimit(`locked_notice:${s.id}`, 20, 86_400))) continue;
-      await sendWhatsapp(s.whatsapp!, text);
+      numbers.add(s.whatsapp!);
+    }
+    for (const n of (await getSettings()).adminWhatsapps) numbers.add(n);
+    for (const to of numbers) {
+      if (!(await rateLimit(`locked_notice:${to}`, 20, 86_400))) continue;
+      const r = await sendWhatsapp(to, text);
+      await db.insert(schema.deliveries).values({
+        channel: "whatsapp",
+        studentId,
+        recipient: to,
+        dedupKey: `locked:${studentId}:${Date.now()}:${to}`,
+        status: r.ok ? "sent" : "failed",
+        error: r.ok ? null : r.error,
+      });
     }
   } catch (e) {
     console.error(JSON.stringify({ src: "login", level: "error", event: "lock_notice_failed", error: String(e) }));
