@@ -1,0 +1,55 @@
+import "server-only";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
+import path from "node:path";
+import sharp from "sharp";
+import { randomToken } from "@/lib/utils";
+
+const ROOT = path.resolve(process.env.UPLOAD_DIR ?? "./storage/uploads");
+const MAX_INPUT_BYTES = 12 * 1024 * 1024;
+const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
+
+/**
+ * Enregistre une photo : vérifie le type, compresse (1280 px max, WebP),
+ * supprime les métadonnées (position GPS de l'appareil incluse).
+ * Retourne le nom de fichier à stocker en base.
+ */
+export async function savePhoto(file: File, folder: "waterings" | "monthly" | "trees"): Promise<string> {
+  if (!file || file.size === 0) throw new Error("photo_missing");
+  if (file.size > MAX_INPUT_BYTES) throw new Error("photo_too_large");
+  if (file.type && !ALLOWED.has(file.type)) throw new Error("photo_bad_type");
+
+  const input = Buffer.from(await file.arrayBuffer());
+  let output: Buffer;
+  try {
+    output = await sharp(input, { failOn: "error" })
+      .rotate() // respecte l'orientation, puis les métadonnées sont retirées
+      .resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 70 })
+      .toBuffer();
+  } catch {
+    throw new Error("photo_bad_type");
+  }
+
+  const dir = path.join(ROOT, folder);
+  await mkdir(dir, { recursive: true });
+  const name = `${folder}/${Date.now()}-${randomToken(9)}.webp`;
+  await writeFile(path.join(ROOT, name), output);
+  return name;
+}
+
+/** Lit une photo stockée (protégé contre les chemins « ../ »). */
+export async function readPhoto(name: string): Promise<Buffer | null> {
+  if (!/^(waterings|monthly|trees)\/[\w.-]+\.webp$/.test(name)) return null;
+  const full = path.join(ROOT, name);
+  if (!full.startsWith(ROOT + path.sep)) return null;
+  try {
+    return await readFile(full);
+  } catch {
+    return null;
+  }
+}
+
+/** URL publique d'une photo stockée. */
+export function photoUrl(name: string | null | undefined): string | null {
+  return name ? `/photos/${name}` : null;
+}

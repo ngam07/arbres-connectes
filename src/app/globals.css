@@ -1,26 +1,31 @@
 @import "tailwindcss";
 
+/* Charte : clair, Poppins (latin) + Tajawal (arabe), indicateurs façon CATAL1.5°T */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7faf7;
+  --foreground: #14281d;
+  --green: #16a34a;
+  --orange: #f59e0b;
+  --red: #dc2626;
+  --dead: #9ca3af;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-health-green: var(--green);
+  --color-health-orange: var(--orange);
+  --color-health-red: var(--red);
+  --color-health-dead: var(--dead);
+  --font-sans: "Poppins", "Tajawal", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html[dir="rtl"] body {
+  font-family: "Tajawal", "Poppins", system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
