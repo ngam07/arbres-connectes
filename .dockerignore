@@ -1,0 +1,12 @@
+# Contexte de construction de deploy/Dockerfile : rien de local ni de secret
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+storage
+deploy/backups
+deploy/.env
+coverage
+*.log

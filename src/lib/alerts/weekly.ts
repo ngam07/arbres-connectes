@@ -7,13 +7,14 @@ import { alertsDict } from "@/lib/i18n/dict/alerts";
 import type { AdminRecipient, AlertDeps, Courier, TreeCtx } from "./engine";
 import { adminAlertsLink, appUrl } from "./messages";
 import { alreadyReserved, finish, reserve } from "./store";
-import { isQuietHour, isoWeekKey } from "./time";
+import { isQuietHour, isoWeekKey, localParts } from "./time";
 
 /**
- * Résumé hebdomadaire : une fois par semaine ISO (à partir du lundi, hors heures calmes),
+ * Résumé hebdomadaire : une fois par semaine ISO, le lundi hors heures calmes
+ * (rattrapage possible le mardi si le serveur était arrêté le lundi),
  * e-mail détaillé à settings.weeklySummaryEmails + WhatsApp court aux admins.
  * Dédoublonné par la table `deliveries` (clé `weekly:<AAAA-Www>:<destinataire>`) :
- * s'il n'a pas pu partir lundi (serveur arrêté, SMTP absent), il part au passage suivant.
+ * un envoi reporté (SMTP absent, WAHA injoignable) repart au passage suivant.
  */
 export type WeeklyReport = { week: string; sent: number; failed: number; postponed: number };
 
@@ -35,7 +36,8 @@ export async function runWeekly(ctx: {
   schools: Map<number, SchoolName>;
 }): Promise<WeeklyReport | null> {
   const { now, settings: s, deps } = ctx;
-  if (isQuietHour(now, s)) return null;
+  const weekday = localParts(now, s.timezone).weekday; // 1 = lundi
+  if (weekday > 2 || isQuietHour(now, s)) return null;
   const week = isoWeekKey(now, s.timezone);
 
   const emails = [...new Set((s.weeklySummaryEmails ?? []).map((e) => String(e).trim().toLowerCase()).filter(Boolean))];

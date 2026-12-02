@@ -1,5 +1,5 @@
 import "server-only";
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import { eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { SendResult } from "./whatsapp";
@@ -17,7 +17,7 @@ function ensureVapid(): boolean {
   const subject = process.env.VAPID_SUBJECT?.trim() || "mailto:admin@example.org";
   if (!pub || !priv) return (vapidReady = false);
   try {
-    webpush.setVapidDetails(subject, pub, priv);
+    setVapidDetails(subject, pub, priv);
     vapidReady = true;
   } catch {
     vapidReady = false;
@@ -54,7 +54,7 @@ export async function sendPushToStudent(studentId: number, payload: PushPayload)
     let delivered = 0;
     for (const s of subs) {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           body,
           { TTL: 24 * 3600, timeout: 15_000 },

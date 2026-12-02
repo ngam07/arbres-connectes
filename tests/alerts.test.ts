@@ -465,9 +465,8 @@ describe.skipIf(!enabled)("moteur d'alertes (intégration)", () => {
     await setSettings({ weeklySummaryEmails: ["region@test.local"] });
     await addTree({ plantedAt: at("2027-01-06T08:00:00Z") }); // sans parrain
     const f = fakes();
-    await engine.runAlerts(at("2027-01-10T10:00:00Z"), f.deps); // dimanche (semaine 01) → déjà « dû »
-    f.email.length = 0;
-    f.wa.length = 0;
+    await engine.runAlerts(at("2027-01-10T10:00:00Z"), f.deps); // dimanche : pas de résumé
+    expect(f.email).toHaveLength(0);
 
     const r = await engine.runAlerts(at("2027-01-11T08:00:00Z"), f.deps); // lundi, semaine 02
     expect(r.weekly?.week).toBe("2027-W02");
@@ -480,8 +479,14 @@ describe.skipIf(!enabled)("moteur d'alertes (intégration)", () => {
     expect(f.wa.filter((m) => m.to === TEAM && m.text.includes("2027-W02"))).toHaveLength(0); // équipe : pas de résumé
 
     await engine.runAlerts(at("2027-01-11T08:10:00Z"), f.deps);
+    await engine.runAlerts(at("2027-01-12T08:10:00Z"), f.deps); // mardi (rattrapage) : déjà envoyé
     await engine.runAlerts(at("2027-01-13T08:10:00Z"), f.deps);
     expect(f.email).toHaveLength(1);
+    await engine.runAlerts(at("2027-01-20T08:00:00Z"), f.deps); // mercredi de la semaine 03 : rien
+    expect(f.email).toHaveLength(1);
+    await engine.runAlerts(at("2027-01-19T06:00:00Z"), f.deps); // mardi semaine 03 (rattrapage)
+    expect(f.email).toHaveLength(2);
+    expect(f.email[1].subject).toContain("2027-W03");
     expect(f.wa.filter((m) => m.text.includes("2027-W02"))).toHaveLength(2);
   });
 
