@@ -132,3 +132,19 @@ Méthode : avance rapide de `audit/securite` sur `main`, `npm ci`, migrations, `
 - Corrigés : F-04, F-05, F-09, F-10, F-11 et F-12.
 - Partiels : F-03 (énumération possible après 20 ou 10 échecs), F-06 (antidatage de 24 h par l'API), F-13 (pas de CSP) et F-15 (WAHA en `latest`).
 - **Deux régressions moyennes** créées par les corrections de F-02 : **R-1** (la limite globale bloque toutes les connexions) et **R-2** (fermeture à distance du compte d'un élève). R-1 est à traiter en priorité.
+
+### 4.4 Seconde contre-vérification (main @ `d816b99`)
+
+Nouvelle compilation, serveur relancé sur `arbres_audit`, faux WAHA. Comptes équipe avec un numéro WhatsApp : admin (`…0001`), équipe du collège A (`…0002`) et équipe du collège B (`…0003`). L'élève visé, `40000002`, est au collège B.
+
+| ID | Statut | Preuve |
+|---|---|---|
+| R-1 | **Corrigé** | Aucune clé `login:%global%` n'est créée. Après 315 essais faux depuis 15 IP, **un autre élève avec le bon code se connecte** (session créée). |
+| F-03 | **Corrigé** | Sur 6 fenêtres simulées (6 essais chacune), le compte fermé à 20 échecs et le numéro inconnu `40009997` donnent **exactement les mêmes réponses** : 5 `invalid` puis 1 `rate_limited` à chaque fenêtre, y compris après la fermeture. Le bon code sur le compte fermé répond `invalid`. |
+| R-2 | **Corrigé** | Au 20e échec, le faux WAHA reçoit **2 messages, une seule fois** : l'admin `…0001` et l'équipe du collège B `…0003`. L'équipe du collège A n'est pas prévenue. Le message ne contient que le prénom et l'initiale (« Moussa B. »). Aucun renvoi aux fenêtres 5 et 6. La fiche du collégien affiche « fermé après 20 codes faux : réinitialisez le code ». |
+| Réouverture | **OK** | L'équipe du collège B réinitialise le code : `failed_attempts = 0`, `locked_until = null`. L'élève se connecte avec le nouveau code (session créée), et le message de fermeture disparaît de la fiche. |
+
+Remarques mineures (non bloquantes) :
+- les numéros de `settings.adminWhatsapps` ne reçoivent pas cette alerte ;
+- l'envoi n'est pas inscrit dans `deliveries` ;
+- les envois WhatsApp sont faits pendant la requête de connexion : si WAHA est lent, la réponse au 20e essai est retardée (15 s au plus par destinataire).
