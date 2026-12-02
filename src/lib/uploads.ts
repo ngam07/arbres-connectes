@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { randomToken } from "@/lib/utils";
 
-const ROOT = path.resolve(process.env.UPLOAD_DIR ?? "./storage/uploads");
+const ROOT = path.resolve(/*turbopackIgnore: true*/ process.env.UPLOAD_DIR ?? "./storage/uploads");
 const MAX_INPUT_BYTES = 12 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
 
