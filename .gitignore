@@ -46,3 +46,4 @@ storage/
 
 # Sauvegardes du déploiement Docker
 /deploy/backups/
+/storage
