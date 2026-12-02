@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // pas de mise en cache des composants.
   cacheComponents: false,
   output: "standalone",
+  poweredByHeader: false,
   serverExternalPackages: ["sharp", "pdfkit", "exceljs", "pg"],
   // Polices lues à l'exécution par les PDF (QR codes, rapport) : à embarquer dans la sortie standalone
   outputFileTracingIncludes: {

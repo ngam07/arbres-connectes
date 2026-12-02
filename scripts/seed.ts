@@ -12,6 +12,10 @@ async function main() {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password) throw new Error("SEED_ADMIN_EMAIL et SEED_ADMIN_PASSWORD sont obligatoires");
+  // Même règle que la console (audit F-15) : 10 caractères minimum, lettres et chiffres
+  if (password.length < 10 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+    throw new Error("SEED_ADMIN_PASSWORD trop faible : 10 caractères minimum, avec lettres et chiffres");
+  }
 
   const existing = await db
     .select({ id: schema.staffUsers.id })

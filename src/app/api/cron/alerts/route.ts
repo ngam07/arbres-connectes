@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runAlerts } from "@/lib/alerts/engine";
+import { runMaintenance } from "@/lib/maintenance";
 
 /**
  * Déclenchement du moteur d'alertes par le cron (toutes les 10 minutes) :
@@ -26,5 +27,6 @@ export async function POST(req: Request) {
   }
 
   const report = await runAlerts(new Date());
+  await runMaintenance();
   return Response.json(report, { status: report.ok ? 200 : 500 });
 }

@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from "@/lib/request";
 import { waterAsCurrentStudent, type WaterResult } from "@/lib/watering-service";
 
 /**
@@ -19,13 +20,17 @@ const STATUS: Record<string, number> = {
 };
 
 export async function POST(req: Request) {
-  if (req.headers.get("sec-fetch-site") === "cross-site") {
+  if (!isSameOriginRequest(req)) {
     return Response.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
   let form: FormData;
   try {
     form = await req.formData();
   } catch {
+    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  // File hors-ligne uniquement : l'identifiant d'envoi est obligatoire (audit F-06)
+  if (!form.get("clientUuid")) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   const photo = form.get("photo");

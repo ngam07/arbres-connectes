@@ -7,39 +7,67 @@ import { clientIp, rateLimit } from "./rate-limit";
 import { audit } from "@/lib/audit";
 import { normalizeWhatsapp } from "@/lib/utils";
 
-/** Après 5 échecs, le compte est bloqué 15 minutes. */
-const MAX_FAILS = 5;
-const LOCK_MS = 15 * 60_000;
+/**
+ * Protection contre la force brute (audit F-02 / F-03) :
+ * 1. limite par IP réelle, limite GLOBALE, et limite PAR IDENTIFIANT saisi (existant ou non) —
+ *    compteurs atomiques en base, donc insensibles aux requêtes simultanées ;
+ * 2. collégien : après 20 échecs cumulés sans réussite, le compte reste fermé jusqu'à
+ *    la réinitialisation du code par l'équipe (au plus 20 codes testés sur 1 000 000) ;
+ *    console : blocage d'1 h après 10 échecs consécutifs ;
+ * 3. réponse identique (« trop d'essais ») que le compte existe ou non : pas d'énumération.
+ */
+const WINDOW = 15 * 60;
+const PER_ID_MAX = 5;
+const STUDENT_HARD_LIMIT = 20;
+const STAFF_LOCK_AFTER = 10;
+const STAFF_LOCK_MS = 60 * 60_000;
 
 export type LoginResult = { ok: true } | { ok: false; error: "invalid" | "locked" | "rate_limited" };
 
 export async function loginStaff(email: string, password: string): Promise<LoginResult> {
   const ip = await clientIp();
-  if (!(await rateLimit(`login:staff:${ip}`, 20, 15 * 60))) return { ok: false, error: "rate_limited" };
+  const id = email.trim().toLowerCase();
+  if (
+    !(await rateLimit(`login:staff:ip:${ip}`, 20, WINDOW)) ||
+    !(await rateLimit(`login:staff:global`, 200, WINDOW)) ||
+    !(await rateLimit(`login:staff:id:${id}`, PER_ID_MAX, WINDOW))
+  ) {
+    await burnTime(password);
+    return { ok: false, error: "rate_limited" };
+  }
 
   const [user] = await db
     .select()
     .from(schema.staffUsers)
-    .where(sql`lower(${schema.staffUsers.email}) = ${email.trim().toLowerCase()}`)
+    .where(sql`lower(${schema.staffUsers.email}) = ${id}`)
     .limit(1);
 
   if (!user || !user.active) {
     await burnTime(password);
     return { ok: false, error: "invalid" };
   }
-  if (user.lockedUntil && user.lockedUntil > new Date()) return { ok: false, error: "locked" };
+  if (user.lockedUntil && user.lockedUntil > new Date()) {
+    await burnTime(password);
+    return { ok: false, error: "rate_limited" };
+  }
 
   if (!(await verifySecret(password, user.passwordHash))) {
-    const fails = user.failedAttempts + 1;
-    await db
+    // Incrément atomique : correct même avec des essais simultanés
+    const [r] = await db
       .update(schema.staffUsers)
-      .set({
-        failedAttempts: fails >= MAX_FAILS ? 0 : fails,
-        lockedUntil: fails >= MAX_FAILS ? new Date(Date.now() + LOCK_MS) : null,
-      })
-      .where(eq(schema.staffUsers.id, user.id));
-    await audit(null, fails >= MAX_FAILS ? "login_locked" : "login_failed", "staff", user.id);
-    return { ok: false, error: fails >= MAX_FAILS ? "locked" : "invalid" };
+      .set({ failedAttempts: sql`${schema.staffUsers.failedAttempts} + 1` })
+      .where(eq(schema.staffUsers.id, user.id))
+      .returning({ fails: schema.staffUsers.failedAttempts });
+    if ((r?.fails ?? 0) >= STAFF_LOCK_AFTER) {
+      await db
+        .update(schema.staffUsers)
+        .set({ failedAttempts: 0, lockedUntil: new Date(Date.now() + STAFF_LOCK_MS) })
+        .where(eq(schema.staffUsers.id, user.id));
+      await audit(null, "login_locked", "staff", user.id);
+    } else {
+      await audit(null, "login_failed", "staff", user.id);
+    }
+    return { ok: false, error: "invalid" };
   }
 
   await db
@@ -53,9 +81,17 @@ export async function loginStaff(email: string, password: string): Promise<Login
 
 export async function loginStudent(whatsappInput: string, code: string): Promise<LoginResult> {
   const ip = await clientIp();
-  if (!(await rateLimit(`login:student:${ip}`, 30, 15 * 60))) return { ok: false, error: "rate_limited" };
-
   const whatsapp = normalizeWhatsapp(whatsappInput);
+  const id = whatsapp ?? whatsappInput.replace(/\s/g, "").slice(0, 30);
+  if (
+    !(await rateLimit(`login:student:ip:${ip}`, 30, WINDOW)) ||
+    !(await rateLimit(`login:student:global`, 300, WINDOW)) ||
+    !(await rateLimit(`login:student:id:${id}`, PER_ID_MAX, WINDOW))
+  ) {
+    await burnTime(code);
+    return { ok: false, error: "rate_limited" };
+  }
+
   const [st] = whatsapp
     ? await db.select().from(schema.students).where(eq(schema.students.whatsapp, whatsapp)).limit(1)
     : [];
@@ -64,18 +100,23 @@ export async function loginStudent(whatsappInput: string, code: string): Promise
     await burnTime(code);
     return { ok: false, error: "invalid" };
   }
-  if (st.lockedUntil && st.lockedUntil > new Date()) return { ok: false, error: "locked" };
+  if (st.failedAttempts >= STUDENT_HARD_LIMIT) {
+    // Fermé jusqu'à réinitialisation du code par l'équipe (même réponse qu'une limite).
+    await burnTime(code);
+    return { ok: false, error: "rate_limited" };
+  }
 
   if (!(await verifySecret(code.trim(), st.codeHash))) {
-    const fails = st.failedAttempts + 1;
-    await db
+    const [r] = await db
       .update(schema.students)
-      .set({
-        failedAttempts: fails >= MAX_FAILS ? 0 : fails,
-        lockedUntil: fails >= MAX_FAILS ? new Date(Date.now() + LOCK_MS) : null,
-      })
-      .where(eq(schema.students.id, st.id));
-    return { ok: false, error: fails >= MAX_FAILS ? "locked" : "invalid" };
+      .set({ failedAttempts: sql`${schema.students.failedAttempts} + 1` })
+      .where(eq(schema.students.id, st.id))
+      .returning({ fails: schema.students.failedAttempts });
+    if ((r?.fails ?? 0) === STUDENT_HARD_LIMIT) {
+      await db.update(schema.students).set({ lockedUntil: new Date("2999-01-01") }).where(eq(schema.students.id, st.id));
+      await audit(null, "login_locked", "student", st.id);
+    }
+    return { ok: false, error: "invalid" };
   }
 
   await db

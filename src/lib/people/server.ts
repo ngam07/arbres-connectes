@@ -3,6 +3,7 @@ import { asc, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { schoolFilter, type StaffUser } from "@/lib/auth/dal";
 import { sendWhatsapp } from "@/lib/alerts/channels/whatsapp";
+import { rateLimit } from "@/lib/auth/rate-limit";
 import type { Lang } from "@/lib/i18n/core";
 import { buildCodeMessage } from "./pure";
 
@@ -34,9 +35,16 @@ export function isUniqueViolation(e: unknown): boolean {
 export async function sendStudentCode(
   student: { id: number; firstName: string; whatsapp: string; lang: Lang },
   code: string,
+  staffId?: number,
 ): Promise<{ ok: boolean; error?: string }> {
   const appUrl = process.env.APP_URL ?? "";
   let result: { ok: boolean; error?: string };
+  // Garde-fous anti-spam (audit F-04) : 3 codes par collégien et par jour, 30 par membre et par heure.
+  // Au-delà, aucun WhatsApp n'est envoyé : le code reste affiché à l'écran pour être remis en main propre.
+  const allowed =
+    (await rateLimit(`code:student:${student.id}`, 3, 86_400)) &&
+    (staffId === undefined || (await rateLimit(`code:staff:${staffId}`, 30, 3_600)));
+  if (!allowed) return { ok: false, error: "rate_limited" };
   try {
     const r = await sendWhatsapp(student.whatsapp, buildCodeMessage(student.lang, student.firstName, code, appUrl));
     result = r.ok ? { ok: true } : { ok: false, error: r.error };

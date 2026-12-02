@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { getStudent } from "@/lib/auth/dal";
 import { audit } from "@/lib/audit";
+import { isSameOriginRequest } from "@/lib/request";
 
 /**
  * Abonnement aux notifications push du collégien connecté.
@@ -10,8 +11,21 @@ import { audit } from "@/lib/audit";
  * L'envoi des notifications est fait par le moteur d'alertes.
  */
 
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,
+  /^android\.googleapis\.com$/,
+  /\.push\.services\.mozilla\.com$/,
+  /\.notify\.windows\.com$/,
+  /^web\.push\.apple\.com$/,
+];
+
 const SubSchema = z.object({
-  endpoint: z.url().max(1000).startsWith("https://"),
+  // Seuls les services push des navigateurs sont acceptés (audit F-09 : pas d'adresse interne)
+  endpoint: z
+    .url()
+    .max(1000)
+    .startsWith("https://")
+    .refine((u) => PUSH_HOSTS.some((re) => re.test(new URL(u).hostname)), "push_host"),
   keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(8).max(100) }),
 });
 const DelSchema = z.object({ endpoint: z.string().max(1000) });
@@ -19,7 +33,7 @@ const DelSchema = z.object({ endpoint: z.string().max(1000) });
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 function crossSite(req: Request) {
-  return req.headers.get("sec-fetch-site") === "cross-site";
+  return !isSameOriginRequest(req);
 }
 
 export async function POST(req: Request) {

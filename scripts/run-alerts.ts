@@ -9,9 +9,11 @@
 import "dotenv/config";
 import { pool } from "../src/db";
 import { runAlerts } from "../src/lib/alerts/engine";
+import { runMaintenance } from "../src/lib/maintenance";
 
 async function main() {
   const report = await runAlerts(new Date());
+  await runMaintenance();
   // runAlerts journalise déjà son rapport en JSON
   return report.ok ? 0 : 1;
 }

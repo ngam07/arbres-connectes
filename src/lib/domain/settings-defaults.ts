@@ -47,7 +47,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   quietHoursStart: 21,
   quietHoursEnd: 7,
   timezone: "Africa/Nouakchott",
-  offlineMaxAgeHours: 48,
+  offlineMaxAgeHours: 24,
   adminWhatsapps: [],
   weeklySummaryEmails: [],
 };

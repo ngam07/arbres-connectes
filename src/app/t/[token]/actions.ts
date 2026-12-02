@@ -12,7 +12,7 @@ export async function waterAction(form: FormData): Promise<WaterResult> {
       token: form.get("token"),
       liters: form.get("liters"),
       clientUuid: form.get("clientUuid"),
-      clientTime: form.get("clientTime"),
+      // En ligne : toujours l'heure du serveur (audit F-06) — l'heure du téléphone est ignorée.
       photo: photo instanceof File ? photo : null,
     });
   } catch (e) {

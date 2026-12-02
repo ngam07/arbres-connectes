@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { db, schema } from "@/db";
+import { ipFromHeaders } from "@/lib/request";
 
 type Actor = { kind: "staff" | "student"; id: number } | null;
 
@@ -14,8 +15,7 @@ export async function audit(
 ) {
   let ip: string | null = null;
   try {
-    const h = await headers();
-    ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? null)?.trim() ?? null;
+    ip = ipFromHeaders(await headers());
   } catch {
     // hors requête (script, moteur d'alertes)
   }

@@ -106,7 +106,7 @@ export async function createStudentAction(_prev: ActionResult, form: FormData): 
     throw e;
   }
 
-  const sent = await sendStudentCode({ id, firstName: d.firstName, whatsapp, lang: d.lang }, code);
+  const sent = await sendStudentCode({ id, firstName: d.firstName, whatsapp, lang: d.lang }, code, u.id);
   await audit({ kind: "staff", id: u.id }, "create", "student", id, {
     schoolId: d.schoolId,
     firstName: d.firstName,
@@ -184,7 +184,7 @@ export async function resetStudentCodeAction(_prev: ActionResult, form: FormData
     .set({ codeHash: await hashSecret(code), failedAttempts: 0, lockedUntil: null })
     .where(eq(schema.students.id, st.id));
   await revokeAllSessions("student", st.id);
-  const sent = await sendStudentCode(st, code);
+  const sent = await sendStudentCode(st, code, u.id);
   await audit({ kind: "staff", id: u.id }, "reset_code", "student", st.id, { codeSentWhatsapp: sent.ok });
   refresh();
   return { ok: true, code, waOk: sent.ok, waError: sent.error, id: st.id };
