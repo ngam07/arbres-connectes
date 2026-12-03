@@ -7,11 +7,9 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireStaff } from "@/lib/auth/dal";
 import { audit } from "@/lib/audit";
-import { checkSchoolPosition, MAX_SCHOOL_DISTANCE_KM } from "@/lib/admin-core/geo";
+import { checkSchoolPosition } from "@/lib/admin-core/geo";
 import { formNumber } from "@/lib/admin-core/scope";
 import { echo, zodFields, type CoreFormState } from "@/lib/admin-core/form-state";
-import { pick } from "@/lib/i18n/core";
-import { getLang } from "@/lib/i18n/server";
 
 const SchoolSchema = z.object({
   nameFr: z.string().trim().min(2).max(160),
@@ -49,17 +47,10 @@ async function parseSchool(form: FormData): Promise<{ data: z.infer<typeof Schoo
   const d = parsed.data;
   const [city] = await db.select().from(schema.cities).where(eq(schema.cities.id, d.cityId)).limit(1);
   if (!city) return { state: { error: "errInvalid", fields: { cityId: "errCity" } } };
-  const check = checkSchoolPosition(d, city);
-  if (!check.ok) {
-    if (check.error === "too_far") {
-      const lang = await getLang();
-      return {
-        state: {
-          error: "errTooFar",
-          vars: { km: check.km, city: pick(lang, city.nameFr, city.nameAr), max: MAX_SCHOOL_DISTANCE_KM },
-        },
-      };
-    }
+  // Seules les coordonnées impossibles bloquent ; un collège peut être n'importe où
+  // (duplication dans d'autres villes ou pays sans réglage).
+  const check = checkSchoolPosition(d, city, Number.POSITIVE_INFINITY);
+  if (!check.ok && check.error !== "too_far") {
     return { state: { error: "errInvalid", fields: check.error === "lat_range" ? { lat: "errLatRange" } : { lng: "errLngRange" } } };
   }
   return { data: d };
