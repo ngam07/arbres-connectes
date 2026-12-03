@@ -1,0 +1,4 @@
+# Scripts exécutés dans les conteneurs Linux : toujours en fins de ligne LF (même cloné sous Windows)
+*.sh text eol=lf
+deploy/* text eol=lf
+Dockerfile text eol=lf
