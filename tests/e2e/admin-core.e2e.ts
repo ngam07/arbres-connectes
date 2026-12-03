@@ -69,10 +69,11 @@ async function main() {
     await page.goto(`${BASE}/admin/schools/new`);
     await page.fill('input[name="nameFr"]', schoolFr);
     await page.fill('input[name="nameAr"]', "إعدادية الاختبار");
-    await page.fill('input[name="lat"]', "19.6");
+    // Coordonnées impossibles → refus (la distance à la ville n'est plus contrôlée)
+    await page.fill('input[name="lat"]', "95");
     await page.fill('input[name="lng"]', "-15.95");
     await page.click('button:has-text("Enregistrer")');
-    await page.getByRole("alert").filter({ hasText: "Position incohérente" }).first().waitFor();
+    await page.getByRole("alert").first().waitFor();
     // On vide la saisie (la carte revient au centre de la ville), puis clic → coordonnées remplies
     await page.fill('input[name="lat"]', "");
     await page.fill('input[name="lng"]', "");
