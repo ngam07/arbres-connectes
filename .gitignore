@@ -47,3 +47,4 @@ storage/
 # Sauvegardes du déploiement Docker
 /deploy/backups/
 /storage
+!deploy/.env.local.example
