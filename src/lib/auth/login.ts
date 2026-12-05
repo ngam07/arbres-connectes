@@ -146,7 +146,7 @@ async function notifyAdminsLocked(studentId: number, schoolId: number, firstName
     const name = publicName(firstName, lastName);
     const text =
       `Arbres Connectés : le compte de ${name} est fermé après 20 codes faux. Donnez-lui un nouveau code : ${appUrl}/admin/students/${studentId}\n` +
-      `الأشجار المتصلة: تم إغلاق حساب \u2068${name}\u2069 بعد 20 رمزا خاطئا. أعطه رمزا جديدا: ${appUrl}/admin/students/${studentId}`;
+      `جيل أخضر: تم إغلاق حساب \u2068${name}\u2069 بعد 20 رمزا خاطئا. أعطه رمزا جديدا: ${appUrl}/admin/students/${studentId}`;
     const numbers = new Set<string>();
     for (const s of staff) {
       if (s.role === "team" && !teamIds.has(s.id)) continue;

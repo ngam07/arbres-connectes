@@ -3,7 +3,7 @@ import { requireStaff } from "@/lib/auth/dal";
 import { audit } from "@/lib/audit";
 import { getLang } from "@/lib/i18n/server";
 import {
-  EXPORT_KINDS, exportPhotos, exportReport, exportStudents, exportTrees, exportWaterings, type ExportKind,
+  EXPORT_KINDS, exportPhotos, exportReport, exportScores, exportStudents, exportTrees, exportWaterings, type ExportKind,
 } from "@/lib/people/exports";
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -21,6 +21,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ kind: string }
     waterings: () => exportWaterings(lang),
     photos: () => exportPhotos(lang),
     students: () => exportStudents(lang),
+    scores: () => exportScores(lang),
     report: () => exportReport(),
   };
   const body = await build[kind]();

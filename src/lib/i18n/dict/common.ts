@@ -36,7 +36,7 @@ export const common = defineDict({
     cm: "cm",
   },
   ar: {
-    appName: "الأشجار المتصلة",
+    appName: "جيل أخضر",
     tagline: "شجرة، تلميذ، ومدينة أكثر خضرة",
     switchLang: "Français",
     save: "حفظ",

@@ -50,6 +50,13 @@ on suit la croissance**, avec des alertes bien réglées, sans oubli ni silence.
 - Photo mensuelle + **hauteur mesurée** (courbe de croissance) ; rappel en début de mois, relance si manquante.
 - Photos compressées automatiquement.
 
+### Score des parrains (ajout du 05/12/2026)
+- Le score récompense la **régularité**, pas la quantité d'eau : arrosage à temps (arbre encore au vert),
+  en retard (orange), très en retard (rouge), photo du mois — points réglables dans les paramètres.
+- Le collégien voit ses points, sa régularité et son rang dans son collège ; la console affiche le classement
+  (« Classement des parrains ») et l'exporte en Excel pour désigner les gagnants des prix en fin de projet.
+- Un arrosage envoyé hors-ligne est compté à l'heure de réception pour les points (pas d'antidatage).
+
 ## Partie 3 — Site public
 - Carte dynamique de Nouakchott avec les collèges ; les arbres de chaque collège s'affichent autour de celui-ci.
 - Données et indicateurs : arbres, croissance, arrosages, CO₂ estimé (espèce × âge), taux de survie.

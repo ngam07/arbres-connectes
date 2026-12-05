@@ -32,6 +32,11 @@ export type AppSettings = {
   adminWhatsapps: string[];
   /** E-mails qui reçoivent le résumé hebdomadaire */
   weeklySummaryEmails: string[];
+  /** Points du score des parrains (régularité) : arrosage à temps, en retard, très en retard, photo du mois */
+  scoreOnTime: number;
+  scoreLate: number;
+  scoreVeryLate: number;
+  scoreMonthlyPhoto: number;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -50,4 +55,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   offlineMaxAgeHours: 24,
   adminWhatsapps: [],
   weeklySummaryEmails: [],
+  scoreOnTime: 10,
+  scoreLate: 4,
+  scoreVeryLate: 1,
+  scoreMonthlyPhoto: 15,
 };

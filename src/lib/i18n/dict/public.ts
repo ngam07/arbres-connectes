@@ -178,7 +178,7 @@ export const publicDict = defineDict({
     schoolRank: "المرتبة {rank} من {total} في الترتيب الودي",
     noPhoto: "لا توجد صورة بعد",
     noTrees: "لم تُغرس أي شجرة في هذه الإعدادية بعد.",
-    schoolMetaDesc: "أشجار {name} وعمليات سقيها ونتائجها — الأشجار المتصلة، نواكشوط.",
+    schoolMetaDesc: "أشجار {name} وعمليات سقيها ونتائجها — جيل أخضر، نواكشوط.",
 
     treeTitle: "الشجرة {code}",
     treePlanted: "تاريخ الغرس",

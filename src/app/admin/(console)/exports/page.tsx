@@ -8,6 +8,7 @@ const ITEMS: { kind: string; title: PeopleKey; desc: PeopleKey; ext: string }[] 
   { kind: "waterings", title: "exWaterings", desc: "exWateringsDesc", ext: "xlsx" },
   { kind: "photos", title: "exPhotos", desc: "exPhotosDesc", ext: "xlsx" },
   { kind: "students", title: "exStudents", desc: "exStudentsDesc", ext: "xlsx" },
+  { kind: "scores", title: "exScores", desc: "exScoresDesc", ext: "xlsx" },
   { kind: "report", title: "exReport", desc: "exReportDesc", ext: "pdf" },
 ];
 

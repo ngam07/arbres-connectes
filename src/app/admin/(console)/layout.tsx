@@ -18,6 +18,7 @@ const NAV: { href: string; key: Parameters<ReturnType<typeof translator<typeof a
   { href: "/admin/trees", key: "navTrees", min: "team" },
   { href: "/admin/students", key: "navStudents", min: "team" },
   { href: "/admin/alerts", key: "navAlerts", min: "team" },
+  { href: "/admin/scores", key: "navScores", min: "team" },
   { href: "/admin/deliveries", key: "navDeliveries", min: "admin" },
   { href: "/admin/exports", key: "navExports", min: "admin" },
   { href: "/admin/audit", key: "navAudit", min: "admin" },

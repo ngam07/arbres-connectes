@@ -178,7 +178,7 @@ async function buildSheet(labels: Label[], base: string): Promise<Buffer> {
       ty += 14;
     }
     line(l.schoolFr, fLatin, 8.5, tx, ty, inner, "#4b5563");
-    ty += 11;
+    ty += 12.5; // l'arabe est plus haut que le latin : un peu d'air entre les deux noms
     if (hasArabic && printableArabic(l.schoolAr)) line(l.schoolAr, "arabic", 9, tx, ty, inner, "#4b5563", true);
   });
 

@@ -49,7 +49,7 @@ describe.skipIf(!isPwaTestDb)("watering-service (base réelle)", () => {
     // Parrainage terminé : plus le droit d'arroser.
     expect(await recordWatering(d.students.aminata, { token: d.trees[2].qrToken })).toEqual({ ok: false, error: "not_sponsor" });
     expect(await recordWatering(d.students.aminata, { token: "inconnu" })).toEqual({ ok: false, error: "not_found" });
-    expect(await recordWatering(d.students.aminata, { token: tok, liters: "80" })).toEqual({ ok: false, error: "invalid" });
+    expect(await recordWatering(d.students.aminata, { token: tok, liters: "250" })).toEqual({ ok: false, error: "invalid" });
     expect(await recordWatering(d.students.aminata, { token: "../x" })).toEqual({ ok: false, error: "invalid" });
   });
 

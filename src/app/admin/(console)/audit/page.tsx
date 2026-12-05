@@ -2,14 +2,45 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireStaff } from "@/lib/auth/dal";
 import { getT } from "@/lib/i18n/server";
-import { formatDate } from "@/lib/i18n/core";
+import { formatDate, translator, type Lang } from "@/lib/i18n/core";
 import { adminPeople } from "@/lib/i18n/dict/admin-people";
+import { auditLabels } from "@/lib/i18n/dict/audit";
 import { getSettings } from "@/lib/settings";
 import {
   PeopleEmpty, PeoplePageHeader, PeoplePager, PeopleTable, pageParam, peopleTd, peopleTh,
 } from "@/components/admin/PeopleUi";
 
 const PER_PAGE = 50;
+
+/** Traduit un code du journal s'il est connu, sinon le renvoie tel quel. */
+function label(lang: Lang, prefix: "a_" | "e_", code: string): string {
+  const key = `${prefix}${code}`;
+  return key in auditLabels.fr ? translator(auditLabels, lang)(key as keyof typeof auditLabels.fr) : code;
+}
+
+/** Valeur lisible d'un détail : {from,to} → « a → b », booléens, listes. */
+function value(lang: Lang, v: unknown): string {
+  const l = translator(auditLabels, lang);
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "boolean") return v ? l("yes") : l("no");
+  if (Array.isArray(v)) return v.map((x) => value(lang, x)).join(", ") || "—";
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if ("from" in o && "to" in o) return `${value(lang, o.from)} → ${value(lang, o.to)}`;
+    return JSON.stringify(o);
+  }
+  return String(v);
+}
+
+/** Détails sous forme « libellé : valeur » (libellés des paramètres et des champs connus traduits). */
+function details(lang: Lang, data: unknown): { k: string; v: string }[] {
+  if (!data || typeof data !== "object") return [];
+  const p = translator(adminPeople, lang);
+  return Object.entries(data as Record<string, unknown>).map(([k, v]) => ({
+    k: k in adminPeople.fr ? p(k as keyof typeof adminPeople.fr) : k,
+    v: value(lang, v),
+  }));
+}
 
 /** Journal des actions (lecture seule). Les données journalisées ne contiennent jamais de code. */
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -64,12 +95,21 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   ? r.staffName
                   : r.actorKind === "student" && r.sFirst
                     ? t("actorStudent", { name: `${r.sFirst} ${r.sLast}` })
-                    : t("system")}
+                    : r.action === "login_failed" || r.action === "login_locked"
+                      ? translator(auditLabels, lang)("anonymous")
+                      : t("system")}
               </td>
-              <td className={peopleTd}><code className="text-xs" dir="ltr">{r.action}</code></td>
-              <td className={peopleTd}><code className="text-xs" dir="ltr">{r.entity}{r.entityId != null ? ` #${r.entityId}` : ""}</code></td>
+              <td className={peopleTd}>{label(lang, "a_", r.action)}</td>
+              <td className={peopleTd}>
+                {label(lang, "e_", r.entity)}
+                {r.entityId != null && <span className="text-gray-500" dir="ltr"> #{r.entityId}</span>}
+              </td>
               <td className={`${peopleTd} max-w-sm`}>
-                {r.data ? <code className="block truncate text-xs text-gray-500" dir="ltr" title={JSON.stringify(r.data)}>{JSON.stringify(r.data)}</code> : null}
+                {details(lang, r.data).map((d) => (
+                  <p key={d.k} className="truncate text-xs text-gray-600" title={`${d.k} : ${d.v}`}>
+                    <span className="font-medium">{d.k}</span> : <bdi>{d.v}</bdi>
+                  </p>
+                ))}
               </td>
               <td className={peopleTd}><span className="text-xs text-gray-500" dir="ltr">{r.ip ?? ""}</span></td>
             </tr>

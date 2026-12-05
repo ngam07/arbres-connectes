@@ -12,7 +12,7 @@ import { dirOf } from "@/lib/i18n/core";
 
 export const metadata: Metadata = {
   title: { default: "Arbres Connectés", template: "%s · Arbres Connectés" },
-  description: "Suivi des arbres plantés dans les collèges de Nouakchott — الأشجار المتصلة",
+  description: "Suivi des arbres plantés dans les collèges de Nouakchott — جيل أخضر",
 };
 
 export const viewport: Viewport = {

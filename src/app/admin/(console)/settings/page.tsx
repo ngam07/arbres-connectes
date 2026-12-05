@@ -62,6 +62,15 @@ export default async function SettingsPage() {
             {num("photoAdminDay")}
           </div>
         </PeopleCard>
+        <PeopleCard title={t("secScore")}>
+          <p className="mb-3 text-sm text-gray-600">{t("scoreHelp")}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {num("scoreOnTime")}
+            {num("scoreLate")}
+            {num("scoreVeryLate")}
+            {num("scoreMonthlyPhoto")}
+          </div>
+        </PeopleCard>
         <PeopleCard title={t("secMessages")}>
           <div className="grid gap-4 sm:grid-cols-2">
             {num("deliveryFailThreshold")}

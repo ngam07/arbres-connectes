@@ -24,6 +24,10 @@ export const SETTING_BOUNDS = {
   quietHoursStart: [0, 23],
   quietHoursEnd: [0, 23],
   offlineMaxAgeHours: [1, 168],
+  scoreOnTime: [0, 100],
+  scoreLate: [0, 100],
+  scoreVeryLate: [0, 100],
+  scoreMonthlyPhoto: [0, 100],
 } as const satisfies Partial<Record<keyof AppSettings, readonly [number, number]>>;
 
 export type NumericSettingKey = keyof typeof SETTING_BOUNDS;
@@ -88,6 +92,11 @@ export function parseSettingsForm(form: Raw): SettingsParse {
   if (a !== undefined && b !== undefined && c !== undefined && !(a < b && b < c)) {
     fields.photoRelaunchDay = { key: "errPhotoDays" };
   }
+  // Le score doit récompenser la régularité : à temps > en retard ≥ très en retard
+  const { scoreOnTime: on, scoreLate: lt, scoreVeryLate: vl } = num;
+  if (on !== undefined && lt !== undefined && vl !== undefined && !(on > lt && lt >= vl)) {
+    fields.scoreLate = { key: "errScoreOrder" };
+  }
 
   if (Object.keys(fields).length || !months.success) return { ok: false, fields };
 
@@ -107,6 +116,10 @@ export function parseSettingsForm(form: Raw): SettingsParse {
     offlineMaxAgeHours: num.offlineMaxAgeHours!,
     adminWhatsapps: phones,
     weeklySummaryEmails: emails,
+    scoreOnTime: num.scoreOnTime!,
+    scoreLate: num.scoreLate!,
+    scoreVeryLate: num.scoreVeryLate!,
+    scoreMonthlyPhoto: num.scoreMonthlyPhoto!,
   };
   return { ok: true, value };
 }

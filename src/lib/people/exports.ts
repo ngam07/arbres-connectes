@@ -12,12 +12,13 @@ import { formatDate, formatNumber, pick, translator, type Lang } from "@/lib/i18
 import { adminPeople, type PeopleKey } from "@/lib/i18n/dict/admin-people";
 import { common } from "@/lib/i18n/dict/common";
 import { treeCode } from "@/lib/utils";
+import { getStudentScores } from "@/lib/scores";
 
 /**
  * Exports pour la Région : Excel (exceljs) et rapport PDF (pdfkit).
  * Les codes de connexion (et leurs hash) ne sont JAMAIS exportés.
  */
-export const EXPORT_KINDS = ["trees", "waterings", "photos", "students", "report"] as const;
+export const EXPORT_KINDS = ["trees", "waterings", "photos", "students", "scores", "report"] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 
 type Col = { key: PeopleKey; width?: number; date?: boolean };
@@ -379,4 +380,33 @@ export async function exportReport(): Promise<Buffer> {
 
   doc.end();
   return done;
+}
+
+/** Classement des parrains (score de régularité) : sert à désigner les gagnants des prix. */
+export async function exportScores(lang: Lang): Promise<Buffer> {
+  const [rows, names] = await Promise.all([getStudentScores(null, await getSettings()), schoolNames(lang)]);
+  return sheet(
+    lang,
+    "exScores",
+    [
+      { key: "scoresRank", width: 8 },
+      { key: "scoresStudent", width: 28 },
+      { key: "colSchool", width: 30 },
+      { key: "scoresWaterings", width: 12 },
+      { key: "scoresOnTime", width: 10 },
+      { key: "scoresRegularity", width: 12 },
+      { key: "scoresPhotos", width: 10 },
+      { key: "scoresPoints", width: 10 },
+    ],
+    rows.map((r) => [
+      r.rank,
+      `${r.firstName} ${r.lastName}`,
+      names.get(r.schoolId) ?? "",
+      r.totals.waterings,
+      r.totals.onTime,
+      r.totals.regularity, // en %
+      r.totals.photos,
+      r.totals.points,
+    ]),
+  );
 }

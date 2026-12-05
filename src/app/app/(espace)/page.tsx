@@ -6,11 +6,12 @@ import { getTreeStates } from "@/lib/trees";
 import { getSettings } from "@/lib/settings";
 import { localMonthKey } from "@/lib/domain/watering";
 import { getT } from "@/lib/i18n/server";
-import { pick, translator } from "@/lib/i18n/core";
+import { formatNumber, pick, translator } from "@/lib/i18n/core";
 import { app } from "@/lib/i18n/dict/app";
 import { common } from "@/lib/i18n/dict/common";
 import { activeSponsorshipsOf, lastWaterings, schoolNames, treesWithPhotoForMonth } from "@/lib/student-trees";
 import { publicName } from "@/lib/utils";
+import { getMyScore } from "@/lib/scores";
 import { bidi, HEALTH_BG, HEALTH_KEY, whenText } from "@/components/app/format";
 import { PushButton } from "@/components/app/PushButton";
 
@@ -29,10 +30,11 @@ export default async function MyTrees() {
   const temporary = new Map(sponsorships.map((x) => [x.treeId, x.temporary]));
   const month = localMonthKey(now, s.timezone);
   const states = ids.length ? await getTreeStates(inArray(schema.trees.id, ids), s) : [];
-  const [last, schools, withPhoto] = await Promise.all([
+  const [last, schools, withPhoto, score] = await Promise.all([
     lastWaterings(ids),
     schoolNames(states.map((x) => x.schoolId)),
     treesWithPhotoForMonth(ids, month),
+    getMyScore(student.id, student.schoolId, s),
   ]);
   const missingPhoto = states.filter((x) => x.status === "alive" && !withPhoto.has(x.id));
 
@@ -44,6 +46,28 @@ export default async function MyTrees() {
         className="block rounded-3xl bg-emerald-600 px-6 py-6 text-center text-2xl font-bold text-white shadow-sm active:bg-emerald-700">
         {t("scanToWater")}
       </Link>
+
+      {score && (
+        <section data-testid="my-score" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-base font-semibold text-gray-600">{t("myScore")}</h2>
+            <p className="text-sm font-medium text-emerald-700">
+              {score.rank === 1
+                ? t("scoreRankFirst", { of: formatNumber(score.of, lang) })
+                : t("scoreRank", { rank: formatNumber(score.rank, lang), of: formatNumber(score.of, lang) })}
+            </p>
+          </div>
+          <p className="mt-1 text-3xl font-bold text-emerald-800">{t("scorePoints", { n: formatNumber(score.totals.points, lang) })}</p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
+            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${score.totals.regularity}%` }} />
+          </div>
+          <p className="mt-1 text-sm text-gray-700">
+            {t("scoreRegularity", { n: formatNumber(score.totals.regularity, lang) })} ·{" "}
+            {t("scoreDetail", { onTime: formatNumber(score.totals.onTime, lang), photos: formatNumber(score.totals.photos, lang) })}
+          </p>
+          <p className="mt-2 text-xs text-gray-500">{t("scoreHint")}</p>
+        </section>
+      )}
 
       {missingPhoto.length > 0 && (
         <div data-testid="photo-banner" className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
